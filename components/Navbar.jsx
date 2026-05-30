@@ -1,0 +1,61 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { LogOut, Stethoscope, Bell } from 'lucide-react'
+import { useAuth } from '@/lib/AuthContext'
+import { Button } from '@heroui/react'
+
+export default function Navbar({ notifCount = 0 }) {
+    const { user, logout } = useAuth()
+    const router = useRouter()
+
+    const handleLogout = () => {
+        logout()
+        router.push('/login')
+    }
+
+    return (
+        <header className="bg-background border-b border-divider shadow-sm sticky top-0 z-40">
+            <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+                {/* Logo */}
+                <div className="flex items-center gap-2">
+                    <Stethoscope size={22} className="text-primary" />
+                    <span className="font-semibold text-foreground text-base tracking-tight">
+            Sweet Medical
+          </span>
+                </div>
+
+                {/* Lado derecho (Info de usuario y acciones) */}
+                <div className="flex items-center gap-4">
+                    {user && (
+                        <span className="text-sm text-default-500 hidden sm:block">
+              {user.nombre} &middot; <span className="font-medium text-primary">{user.rol}</span>
+            </span>
+                    )}
+
+                    {/* Notificaciones */}
+                    {notifCount > 0 && (
+                        <div className="relative flex items-center justify-center">
+                            <Bell size={18} className="text-default-500" />
+                            <span className="absolute -top-1.5 -right-1.5 bg-danger text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-sm">
+                {notifCount > 9 ? '9+' : notifCount}
+              </span>
+                        </div>
+                    )}
+
+                    {/* Botón de Logout nativo de Hero UI */}
+                    <Button
+                        size="sm"
+                        variant="light"
+                        color="danger"
+                        onPress={handleLogout}
+                        startContent={<LogOut size={16} />}
+                        className="min-w-0 px-2 sm:px-3"
+                    >
+                        <span className="hidden sm:inline">Salir</span>
+                    </Button>
+                </div>
+            </div>
+        </header>
+    )
+}
