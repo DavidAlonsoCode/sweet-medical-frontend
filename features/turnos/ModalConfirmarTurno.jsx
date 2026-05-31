@@ -2,7 +2,6 @@ import { Calendar, Clock, User, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import api from '@/lib/api'
 import { useAuth } from '@/lib/AuthContext'
-import { Modal, Button } from "@heroui/react"
 
 export default function ModalConfirmarTurno({ turno, onClose, onSuccess }) {
     const { user } = useAuth()
@@ -11,27 +10,67 @@ export default function ModalConfirmarTurno({ turno, onClose, onSuccess }) {
 
     if (!turno) return null
 
-    const fechaBackend = turno.fecha?.replace(/\//g, '-')
+    const [dia, mes, anio] = turno.fecha.split('/');
+
+const fechaBackend =
+    `${dia.padStart(2, '0')}-${mes.padStart(2, '0')}-${anio}`;
+
+// Convertir 12 horas -> 24 horas
+const convertirHora24 = (horaTexto) => {
+    let hora = horaTexto.trim();
+
+    const esPM = hora.includes('p. m.');
+    const esAM = hora.includes('a. m.');
+
+    hora = hora
+        .replace(' a. m.', '')
+        .replace(' p. m.', '');
+
+    let [h, m] = hora.split(':').map(Number);
+
+    if (esPM && h !== 12) h += 12;
+    if (esAM && h === 12) h = 0;
+
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
+
+    const horaBackend = convertirHora24(turno.hora);
+
+    console.log("fechaBackend:", fechaBackend);
+    console.log("horaBackend:", horaBackend);
 
     const handleConfirmar = async () => {
         setLoading(true)
         setError('')
+
+        console.log("Turno completo:", turno)
+
+        console.log("Payload:", {
+            pacienteDni: user.identificador,
+            medicoMatricula: turno.matricula,
+            sede: turno.sedeId,
+            especialidad: turno.especialidadId,
+            fecha: fechaBackend,
+            hora: horaBackend
+        })
+
         try {
             await api.post('/turnos', {
                 pacienteDni: user.identificador,
                 medicoMatricula: turno.matricula,
-                fecha: fechaBackend,
-                hora: turno.hora,
-
-                // Usamos los IDs reales que nos mandó el backend nuevo
                 sede: turno.sedeId,
-                // Solo mandamos especialidad O practica dependiendo de cuál trajo ID
-                ...(turno.especialidadId ? { especialidad: turno.especialidadId } : {}),
-                ...(turno.practicaId ? { practica: turno.practicaId } : {}),
+                especialidad: turno.especialidadId,
+                fecha: fechaBackend,
+                hora: horaBackend
             })
+
             onSuccess()
         } catch (err) {
-            const msg = err.response?.data?.error || err.response?.data?.message || 'No se pudo reservar el turno.'
+            const msg =
+                err.response?.data?.error ||
+                err.response?.data?.message ||
+                'No se pudo reservar el turno.'
+
             setError(msg)
         } finally {
             setLoading(false)
@@ -39,44 +78,43 @@ export default function ModalConfirmarTurno({ turno, onClose, onSuccess }) {
     }
 
     return (
-        <Modal isOpen={true} onOpenChange={(isOpen) => !isOpen && onClose()} placement="center">
-            <div className="p-6">
-                <h2 className="text-lg font-bold text-foreground mb-5">Confirmar reserva</h2>
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
+            <div className="bg-white rounded-xl p-6 shadow-xl w-full max-w-md">
+                <h2 className="text-lg font-bold mb-4">
+                    Confirmar reserva
+                </h2>
 
-                <div className="flex flex-col gap-3 text-sm text-foreground mb-6">
-                    <div className="flex items-center gap-2">
-                        <User size={16} className="text-default-500" />
-                        <span><span className="font-medium">{turno.medico}</span> &mdash; {turno.especialidad}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Calendar size={16} className="text-default-500" />
-                        <span>{turno.fecha}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Clock size={16} className="text-default-500" />
-                        <span>{turno.hora} hs</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <MapPin size={16} className="text-default-500" />
-                        <span>{turno.sede}</span>
-                    </div>
+                <div className="space-y-2 mb-6">
+                    <p><b>Médico:</b> {turno.medico}</p>
+                    <p><b>Fecha:</b> {turno.fecha}</p>
+                    <p><b>Hora:</b> {turno.hora}</p>
+                    <p><b>Sede:</b> {turno.sede}</p>
                 </div>
 
                 {error && (
-                    <div className="p-3 mb-4 text-sm text-danger bg-danger-50 rounded-md">
+                    <div className="mb-4 p-3 rounded bg-red-100 text-red-700">
                         {error}
                     </div>
                 )}
 
                 <div className="flex justify-end gap-2">
-                    <Button color="danger" variant="light" onPress={onClose}>
+                    <button
+                        className="px-4 py-2 border rounded"
+                        onClick={onClose}
+                        disabled={loading}
+                    >
                         Cancelar
-                    </Button>
-                    <Button color="primary" isLoading={loading} onPress={handleConfirmar}>
-                        Confirmar
-                    </Button>
+                    </button>
+
+                    <button
+                        className="px-4 py-2 bg-blue-500 text-white rounded disabled:opacity-50"
+                        onClick={handleConfirmar}
+                        disabled={loading}
+                    >
+                        {loading ? 'Reservando...' : 'Confirmar'}
+                    </button>
                 </div>
             </div>
-        </Modal>
+        </div>
     )
 }
