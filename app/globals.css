@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@layer base {
+    body {
+        @apply antialiased text-foreground;
+    }
+}
+
+.fondo-sweet {
+    /* 60% de opacidad para dejar ver la imagen de los caramelos */
+    background-image:
+            linear-gradient(rgba(255, 240, 245, 0.6), rgba(255, 240, 245, 0.6)),
+            url('../public/fondo_caramelos.png');
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center;
+    background-color: transparent !important;
+}
+
+/* Efecto de cristal para que las tarjetas resalten sobre los caramelos */
+.bg-card, .bg-content1 {
+    background-color: rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
