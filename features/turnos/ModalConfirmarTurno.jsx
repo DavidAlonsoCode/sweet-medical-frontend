@@ -43,16 +43,20 @@ const convertirHora24 = (horaTexto) => {
         setLoading(true)
         setError('')
 
-        console.log("Turno completo:", turno)
-
-        console.log("Payload:", {
+        const payload = {
             pacienteDni: user.identificador,
             medicoMatricula: turno.matricula,
             sede: turno.sedeId,
-            especialidad: turno.especialidadId,
             fecha: fechaBackend,
             hora: horaBackend
-        })
+        };
+
+        // Decidimos si mandamos especialidad o practica
+        if (turno.practicaId) {
+            payload.practica = turno.practicaId;
+        } else if (turno.especialidadId) {
+            payload.especialidad = turno.especialidadId;
+        }
 
         try {
             await api.post('/turnos', {
