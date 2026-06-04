@@ -1,14 +1,59 @@
 'use client'
 
-import { Search, RotateCcw } from 'lucide-react'
+import { Search, RotateCcw, X } from 'lucide-react'
 import { useMaestros } from './useMaestros'
 import { Select, Label, ListBox, TextField, Input, Button } from "@heroui/react"
 
 export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, loading }) {
     const { especialidades, practicas, sedes, medicos, loading: loadingMaestros } = useMaestros()
 
+    const selectedMedico = medicos.find((m) => m.matricula === filtros.medicoMatricula)
+
+    const isIncluded = (medicoArray, nombreBuscado) => {
+        if (!medicoArray) return false;
+        return medicoArray.some(item => item === nombreBuscado || item.nombre === nombreBuscado);
+    }
+
+    const filteredEspecialidades = selectedMedico
+        ? especialidades.filter(e => isIncluded(selectedMedico.especialidades, e.nombre))
+        : especialidades
+
+    const filteredPracticas = selectedMedico
+        ? practicas.filter(p => isIncluded(selectedMedico.practicas, p.nombre))
+        : practicas
+
+    const filteredSedes = selectedMedico
+        ? sedes.filter(s => isIncluded(selectedMedico.sedes, s.nombre))
+        : sedes
+
+    const filteredMedicos = medicos.filter(m => {
+        let match = true;
+        if (filtros.especialidad) match = match && isIncluded(m.especialidades, filtros.especialidad);
+        if (filtros.practica) match = match && isIncluded(m.practicas, filtros.practica);
+        if (filtros.sede) match = match && isIncluded(m.sedes, filtros.sede);
+        return match;
+    })
+
     const handleChange = (name, value) => {
-        onChange({ ...filtros, [name]: value })
+        let newFiltros = { ...filtros, [name]: value }
+
+        // AUTO-LIMPIEZA en cascada
+        if (name === 'medicoMatricula' && value) {
+            const medico = medicos.find((m) => m.matricula === value)
+            if (medico) {
+                if (newFiltros.especialidad && !isIncluded(medico.especialidades, newFiltros.especialidad)) {
+                    newFiltros.especialidad = ''
+                }
+                if (newFiltros.practica && !isIncluded(medico.practicas, newFiltros.practica)) {
+                    newFiltros.practica = ''
+                }
+                if (newFiltros.sede && !isIncluded(medico.sedes, newFiltros.sede)) {
+                    newFiltros.sede = ''
+                }
+            }
+        }
+
+        onChange(newFiltros)
     }
 
     const handleSubmit = (e) => {
@@ -16,13 +61,32 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
         onBuscar()
     }
 
+    // Componente auxiliar para replicar el "isClearable" nativo visualmente
+    const ClearButton = ({ onClear }) => (
+        <div
+            role="button"
+            className="p-1 -mr-1 rounded-full text-default-400 hover:text-default-700 hover:bg-default-200 transition-all cursor-pointer z-10"
+            // Atrapamos el evento onPointerDown antes de que HeroUI abra el desplegable
+            onPointerDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+            }}
+            onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                onClear();
+            }}
+        >
+            <X size={14} />
+        </div>
+    )
+
     return (
         <form onSubmit={handleSubmit} className="bg-content1 border border-divider rounded-large p-5">
             <h2 className="text-sm font-semibold text-foreground mb-4">Buscar turnos disponibles</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-                {/* Select de Profesionales */}
                 <Select
                     placeholder="Todos los profesionales"
                     isDisabled={loadingMaestros}
@@ -32,11 +96,15 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     <Label>Profesional</Label>
                     <Select.Trigger>
                         <Select.Value />
+                        {/* Renderizamos la crucecita solo si hay algo seleccionado */}
+                        {filtros.medicoMatricula && (
+                            <ClearButton onClear={() => handleChange("medicoMatricula", "")} />
+                        )}
                         <Select.Indicator />
                     </Select.Trigger>
                     <Select.Popover>
                         <ListBox>
-                            {medicos.map((m) => (
+                            {filteredMedicos.map((m) => (
                                 <ListBox.Item key={m.matricula} id={m.matricula} textValue={m.nombre}>
                                     {m.nombre}
                                 </ListBox.Item>
@@ -45,7 +113,6 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     </Select.Popover>
                 </Select>
 
-                {/* Select de Especialidades */}
                 <Select
                     placeholder="Todas las especialidades"
                     isDisabled={loadingMaestros}
@@ -55,11 +122,14 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     <Label>Especialidad</Label>
                     <Select.Trigger>
                         <Select.Value />
+                        {filtros.especialidad && (
+                            <ClearButton onClear={() => handleChange("especialidad", "")} />
+                        )}
                         <Select.Indicator />
                     </Select.Trigger>
                     <Select.Popover>
                         <ListBox>
-                            {especialidades.map((e) => (
+                            {filteredEspecialidades.map((e) => (
                                 <ListBox.Item key={e.nombre} id={e.nombre} textValue={e.nombre}>
                                     {e.nombre}
                                 </ListBox.Item>
@@ -68,7 +138,6 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     </Select.Popover>
                 </Select>
 
-                {/* Select de Prácticas */}
                 <Select
                     placeholder="Todas las prácticas"
                     isDisabled={loadingMaestros}
@@ -78,11 +147,14 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     <Label>Práctica</Label>
                     <Select.Trigger>
                         <Select.Value />
+                        {filtros.practica && (
+                            <ClearButton onClear={() => handleChange("practica", "")} />
+                        )}
                         <Select.Indicator />
                     </Select.Trigger>
                     <Select.Popover>
                         <ListBox>
-                            {practicas.map((p) => (
+                            {filteredPracticas.map((p) => (
                                 <ListBox.Item key={p.nombre} id={p.nombre} textValue={p.nombre}>
                                     {p.nombre}
                                 </ListBox.Item>
@@ -91,7 +163,6 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     </Select.Popover>
                 </Select>
 
-                {/* Select de Sedes */}
                 <Select
                     placeholder="Todas las sedes"
                     isDisabled={loadingMaestros}
@@ -101,11 +172,14 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     <Label>Sede</Label>
                     <Select.Trigger>
                         <Select.Value />
+                        {filtros.sede && (
+                            <ClearButton onClear={() => handleChange("sede", "")} />
+                        )}
                         <Select.Indicator />
                     </Select.Trigger>
                     <Select.Popover>
                         <ListBox>
-                            {sedes.map((s) => (
+                            {filteredSedes.map((s) => (
                                 <ListBox.Item key={s.nombre} id={s.nombre} textValue={s.nombre}>
                                     {s.nombre}
                                 </ListBox.Item>
@@ -114,7 +188,6 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                     </Select.Popover>
                 </Select>
 
-                {/* Inputs de Fechas envueltos en TextField */}
                 <TextField>
                     <Label>Desde</Label>
                     <Input
@@ -137,21 +210,11 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
             </div>
 
             <div className="flex items-center gap-3 mt-5">
-                <Button
-                    type="submit"
-                    color="primary"
-                    isDisabled={loading}
-                    className="flex items-center gap-2"
-                >
+                <Button type="submit" color="primary" isDisabled={loading} className="flex items-center gap-2">
                     {!loading && <Search size={16} />}
                     {loading ? "Buscando..." : "Buscar"}
                 </Button>
-                <Button
-                    type="button"
-                    variant="flat"
-                    onPress={onLimpiar}
-                    className="flex items-center gap-2"
-                >
+                <Button type="button" variant="flat" onPress={onLimpiar} className="flex items-center gap-2">
                     <RotateCcw size={16} />
                     Limpiar
                 </Button>
