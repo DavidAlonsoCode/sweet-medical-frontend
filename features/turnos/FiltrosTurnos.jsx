@@ -14,25 +14,33 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
         return medicoArray.some(item => item === nombreBuscado || item.nombre === nombreBuscado);
     }
 
-    const filteredEspecialidades = selectedMedico
-        ? especialidades.filter(e => isIncluded(selectedMedico.especialidades, e.nombre))
-        : especialidades
-
-    const filteredPracticas = selectedMedico
-        ? practicas.filter(p => isIncluded(selectedMedico.practicas, p.nombre))
-        : practicas
-
-    const filteredSedes = selectedMedico
-        ? sedes.filter(s => isIncluded(selectedMedico.sedes, s.nombre))
-        : sedes
-
     const filteredMedicos = medicos.filter(m => {
         let match = true;
+        if (filtros.medicoMatricula) match = match && m.matricula === filtros.medicoMatricula;
         if (filtros.especialidad) match = match && isIncluded(m.especialidades, filtros.especialidad);
         if (filtros.practica) match = match && isIncluded(m.practicas, filtros.practica);
         if (filtros.sede) match = match && isIncluded(m.sedes, filtros.sede);
         return match;
-    })
+    });
+
+    const extraerOpcionesUnicas = (medicosFiltrados, propiedad) => {
+        const opciones = new Set();
+        medicosFiltrados.forEach(m => {
+            if (m[propiedad]) {
+                m[propiedad].forEach(item => opciones.add(typeof item === 'string' ? item : item.nombre));
+            }
+        });
+        return opciones;
+    };
+
+    const especialidadesDisponibles = extraerOpcionesUnicas(filteredMedicos, 'especialidades');
+    const filteredEspecialidades = especialidades.filter(e => especialidadesDisponibles.has(e.nombre));
+
+    const practicasDisponibles = extraerOpcionesUnicas(filteredMedicos, 'practicas');
+    const filteredPracticas = practicas.filter(p => practicasDisponibles.has(p.nombre));
+
+    const sedesDisponibles = extraerOpcionesUnicas(filteredMedicos, 'sedes');
+    const filteredSedes = sedes.filter(s => sedesDisponibles.has(s.nombre));
 
     const handleChange = (name, value) => {
         let newFiltros = { ...filtros, [name]: value }
