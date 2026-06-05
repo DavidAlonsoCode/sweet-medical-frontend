@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { LogOut, Stethoscope, Bell } from 'lucide-react'
 import { useAuth } from '@/lib/AuthContext'
-import { Button } from '@heroui/react'
+import { Button, Avatar } from '@heroui/react'
 
 export default function Navbar({ notifCount = 0 }) {
     const { user, logout } = useAuth()
@@ -28,9 +28,20 @@ export default function Navbar({ notifCount = 0 }) {
                 {/* Lado derecho (Info de usuario y acciones) */}
                 <div className="flex items-center gap-4">
                     {user && (
-                        <span className="text-sm text-default-500 hidden sm:block">
-              {user.nombre} &middot; <span className="font-medium text-primary">{user.rol}</span>
-            </span>
+                        <div
+                            className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
+                            onClick={() => router.push(user.rol === 'MEDICO' ? '/medico/perfil' : '/paciente/perfil')}
+                            title="Ver Perfil"
+                        >
+                            <span className="text-sm text-default-500 hidden sm:block">
+                                {user.nombre} &middot; <span className="font-medium text-primary">{user.rol}</span>
+                            </span>
+                            <img
+                                src={`https://api.dicebear.com/7.x/adventurer-neutral/svg?seed=${user.usuario}`}
+                                alt="avatar"
+                                className="w-8 h-8 rounded-full border border-primary object-cover bg-content2 shadow-sm shrink-0"
+                            />
+                        </div>
                     )}
 
                     {/* Notificaciones */}
