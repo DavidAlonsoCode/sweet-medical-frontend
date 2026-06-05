@@ -57,7 +57,7 @@ export default function AgendaMedico() {
             setSuccessMsg(mensajeExito)
             cargarTurnos(page)
         } catch (err) {
-            setError(err.response?.data?.error || `Error al actualizar el turno a ${nuevoEstado}.`)
+            setError(err.response?.data?.message || err.response?.data?.error || `Error al actualizar el turno a ${nuevoEstado}.`)
         } finally {
             setAccionando(null)
         }
