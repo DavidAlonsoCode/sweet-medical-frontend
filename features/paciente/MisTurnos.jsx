@@ -33,6 +33,20 @@ export default function MisTurnos() {
         return new Date(d.getFullYear(), d.getMonth(), 1)
     })
     const [reprogramandoTurno, setReprogramandoTurno] = useState(null)
+    const [medicosMap, setMedicosMap] = useState({})
+
+    useEffect(() => {
+        api.get('/medicos')
+            .then(({ data }) => {
+                const list = data.data || data || []
+                const map = {}
+                list.forEach(m => {
+                    map[m.matricula] = m.nombre
+                })
+                setMedicosMap(map)
+            })
+            .catch(err => console.error("Error loading doctors map in MisTurnos:", err))
+    }, [])
 
     // Cargar turnos en vista lista (Paginados, excluyendo cancelados por defecto)
     const cargarTurnosLista = useCallback(async (p = 1) => {
@@ -151,13 +165,15 @@ export default function MisTurnos() {
             </div>
 
             {successMsg && (
-                <div className="flex items-center gap-2 text-sm text-success-700 bg-success-50 p-3 rounded-medium border border-success-200 animate-fade-in">
-                    <CheckCircle size={16} /> {successMsg}
+                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
+                    <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{successMsg}</span>
                 </div>
             )}
             {error && (
-                <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3 rounded-medium border border-danger-200 animate-fade-in">
-                    <AlertCircle size={16} /> {error}
+                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
+                    <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
+                    <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{error}</span>
                 </div>
             )}
 
@@ -190,7 +206,7 @@ export default function MisTurnos() {
                                     <div className="flex flex-col gap-1.5 text-sm">
                                         <div className="flex items-center gap-2 font-semibold text-foreground">
                                             <User size={16} className="text-primary" />
-                                            Dr. {t.medicoMatricula}
+                                            Dr. {medicosMap[t.medicoMatricula] || t.medicoMatricula}
                                         </div>
                                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-default-500">
                                             <span className="flex items-center gap-1.5"><Calendar size={14} />{fechaHora ? fechaHora.toLocaleDateString('es-AR') : '-'}</span>
@@ -222,8 +238,8 @@ export default function MisTurnos() {
                                             {puedeReprogramar && (
                                                 <Button
                                                     size="sm"
-                                                    variant="flat"
                                                     onPress={() => setReprogramandoTurno(t)}
+                                                    className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium"
                                                 >
                                                     Reprogramar
                                                 </Button>
@@ -231,10 +247,9 @@ export default function MisTurnos() {
                                             {puedeCancelar && (
                                                 <Button
                                                     size="sm"
-                                                    color="danger"
-                                                    variant="light"
                                                     isLoading={cancelando === id}
                                                     onPress={() => handleCancelar(id)}
+                                                    className="border border-danger bg-danger/5 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium"
                                                 >
                                                     Cancelar
                                                 </Button>

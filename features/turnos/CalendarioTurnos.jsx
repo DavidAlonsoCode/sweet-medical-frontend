@@ -5,6 +5,7 @@ import { Calendar as CalendarIcon, Clock, MapPin, User, ChevronLeft, ChevronRigh
 import { Card, Button, Chip } from "@heroui/react"
 import api from '@/lib/api'
 import ModalReprogramarTurno from './ModalReprogramarTurno'
+import ModalHistorialPaciente from '../medico/ModalHistorialPaciente'
 
 const NOMBRE_MESES = [
     'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -33,9 +34,41 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
     const [accionando, setAccionando] = useState(null)
     const [localError, setLocalError] = useState('')
     const [localSuccess, setLocalSuccess] = useState('')
+    const [verHistorialPacienteDni, setVerHistorialPacienteDni] = useState(null)
 
     const year = currentMonth.getFullYear()
     const month = currentMonth.getMonth()
+
+    const [medicosMap, setMedicosMap] = useState({})
+    const [pacientesMap, setPacientesMap] = useState({})
+
+    useEffect(() => {
+        api.get('/medicos')
+            .then(({ data }) => {
+                const list = data.data || data || []
+                const map = {}
+                list.forEach(m => {
+                    map[m.matricula] = m.nombre
+                })
+                setMedicosMap(map)
+            })
+            .catch(err => console.error("Error loading doctors map in calendar:", err))
+    }, [])
+
+    useEffect(() => {
+        const uniqueDnis = [...new Set(turnos.map(t => t.pacienteDni).filter(Boolean))]
+        uniqueDnis.forEach(async (dni) => {
+            if (pacientesMap[dni]) return
+            try {
+                const { data } = await api.get(`/pacientes/${dni}`)
+                if (data && data.nombre) {
+                    setPacientesMap(prev => ({ ...prev, [dni]: data.nombre }))
+                }
+            } catch (err) {
+                console.error(`Error loading patient name for ${dni}:`, err)
+            }
+        })
+    }, [turnos])
 
     // Cargar el día seleccionado por defecto al cambiar de mes
     useEffect(() => {
@@ -165,13 +198,15 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
         <div className="flex flex-col gap-6">
             
             {localSuccess && (
-                <div className="flex items-center gap-2 text-sm text-success-700 bg-success-50 p-3 rounded-medium border border-success-200">
-                    <CheckCircle size={16} /> {localSuccess}
+                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
+                    <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{localSuccess}</span>
                 </div>
             )}
             {localError && (
-                <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3 rounded-medium border border-danger-200">
-                    <AlertCircle size={16} /> {localError}
+                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
+                    <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
+                    <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{localError}</span>
                 </div>
             )}
 
@@ -278,7 +313,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                                     `}
                                                     title={`${tTime} hs - ${t.especialidad?.nombre || t.practica?.nombre || 'Consulta'}`}
                                                 >
-                                                    {tTime} {rol === 'PACIENTE' ? `Dr. ${t.medicoMatricula}` : `DNI ${t.pacienteDni}`}
+                                                    {tTime} {rol === 'PACIENTE' ? `Dr. ${medicosMap[t.medicoMatricula] || t.medicoMatricula}` : (pacientesMap[t.pacienteDni] || `DNI ${t.pacienteDni}`)}
                                                 </div>
                                             )
                                         })}
@@ -359,12 +394,12 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                             {rol === 'PACIENTE' ? (
                                                 <div className="flex items-center gap-2">
                                                     <User size={13} className="text-default-400" />
-                                                    <span><b>Médico:</b> {t.medicoMatricula}</span>
+                                                    <span><b>Médico:</b> {medicosMap[t.medicoMatricula] || t.medicoMatricula}</span>
                                                 </div>
                                             ) : (
                                                 <div className="flex items-center gap-2">
                                                     <User size={13} className="text-default-400" />
-                                                    <span><b>Paciente DNI:</b> {t.pacienteDni}</span>
+                                                    <span><b>Paciente:</b> {pacientesMap[t.pacienteDni] || t.pacienteDni}</span>
                                                 </div>
                                             )}
 
@@ -395,10 +430,9 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                             {rol === 'MEDICO' && t.estado === 'RESERVADO' && (
                                                 <Button 
                                                     size="sm" 
-                                                    color="primary"
-                                                    className="text-xs h-8 px-3"
                                                     isLoading={accionando === id}
                                                     onPress={() => handleConfirmar(id)}
+                                                    className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
                                                 >
                                                     Confirmar
                                                 </Button>
@@ -406,13 +440,22 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                             {rol === 'MEDICO' && t.estado === 'CONFIRMADO' && (
                                                 <Button 
                                                     size="sm" 
-                                                    color="secondary" 
-                                                    variant="flat"
-                                                    className="text-xs h-8 px-3"
                                                     isLoading={accionando === id}
                                                     onPress={() => handleRealizado(id)}
+                                                    className="border border-secondary bg-secondary/10 hover:bg-secondary hover:text-white text-secondary transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
                                                 >
                                                     Realizado
+                                                </Button>
+                                            )}
+
+                                            {/* Ver Historial Paciente (Médico) */}
+                                            {rol === 'MEDICO' && (
+                                                <Button
+                                                    size="sm"
+                                                    onPress={() => setVerHistorialPacienteDni(t.pacienteDni)}
+                                                    className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
+                                                >
+                                                    Historial
                                                 </Button>
                                             )}
 
@@ -420,10 +463,9 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                             {puedeReprogramar && (
                                                 <Button 
                                                     size="sm" 
-                                                    variant="bordered"
-                                                    className="text-xs h-8 px-3"
                                                     isLoading={accionando === id}
                                                     onPress={() => setReprogramandoTurno(t)}
+                                                    className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
                                                 >
                                                     Reprogramar
                                                 </Button>
@@ -433,11 +475,9 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                             {puedeCancelar && (
                                                 <Button 
                                                     size="sm" 
-                                                    color="danger" 
-                                                    variant="light"
-                                                    className="text-xs h-8 px-3"
                                                     isLoading={accionando === id}
                                                     onPress={() => handleCancelar(id)}
+                                                    className="border border-danger bg-danger/5 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
                                                 >
                                                     Cancelar
                                                 </Button>
@@ -464,6 +504,14 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                         setReprogramandoTurno(null)
                         if (onRefresh) onRefresh()
                     }}
+                />
+            )}
+
+            {/* Modal de Historial de Paciente */}
+            {verHistorialPacienteDni && (
+                <ModalHistorialPaciente
+                    pacienteDni={verHistorialPacienteDni}
+                    onClose={() => setVerHistorialPacienteDni(null)}
                 />
             )}
 
