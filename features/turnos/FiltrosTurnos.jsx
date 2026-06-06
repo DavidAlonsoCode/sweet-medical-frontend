@@ -90,7 +90,7 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
     )
 
     return (
-        <form onSubmit={handleSubmit} className="bg-content1 border border-divider rounded-large p-5">
+        <form onSubmit={handleSubmit} className="bg-content1 border border-divider rounded-2xl p-5">
             <h2 className="text-sm font-semibold text-foreground mb-4">Buscar turnos disponibles</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
