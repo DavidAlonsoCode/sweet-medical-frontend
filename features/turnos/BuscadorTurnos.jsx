@@ -113,7 +113,7 @@ export default function BuscadorTurnos() {
 
             {!loading && resultado && (
                 <div className="flex flex-col gap-4">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-content1 p-3 rounded-large border border-divider">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-content1 p-3 rounded-2xl border border-divider">
                         <p className="text-sm text-default-500 font-medium ml-1">
                             {resultado.meta?.totalItems ?? 0} turnos disponibles
                         </p>
@@ -141,7 +141,7 @@ export default function BuscadorTurnos() {
                     </div>
 
                     {resultado.data?.length === 0 ? (
-                        <div className="text-center py-12 text-default-500 text-sm bg-content1 rounded-large border border-divider">
+                        <div className="text-center py-12 text-default-500 text-sm bg-content1 rounded-2xl border border-divider">
                             No se encontraron turnos disponibles con los filtros aplicados.
                         </div>
                     ) : (
@@ -160,7 +160,7 @@ export default function BuscadorTurnos() {
             )}
 
             {!loading && !resultado && (
-                <div className="text-center py-16 text-default-500 text-sm bg-content1 rounded-large border border-divider">
+                <div className="text-center py-16 text-default-500 text-sm bg-content1 rounded-2xl border border-divider">
                     Aplica los filtros y presioná <span className="font-medium text-foreground">Buscar</span> para ver la cartilla de turnos.
                 </div>
             )}
