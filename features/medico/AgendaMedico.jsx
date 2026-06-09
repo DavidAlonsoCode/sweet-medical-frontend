@@ -228,6 +228,7 @@ export default function AgendaMedico() {
                                 const puedeConfirmar = t.estado === 'RESERVADO'
                                 const puedeCompletar = t.estado === 'CONFIRMADO'
                                 const puedeReprogramar = esFuturo && (t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO')
+                                const puedeCancelar = t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO'
 
                                 return (
                                     <Card key={id} className="w-full">
@@ -241,16 +242,15 @@ export default function AgendaMedico() {
                                                     <span className="flex items-center gap-1.5"><Calendar size={14} />{fechaHora ? fechaHora.toLocaleDateString('es-AR') : '-'}</span>
                                                     <span className="flex items-center gap-1.5"><Clock size={14} />{fechaHora ? fechaHora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '-'} hs</span>
                                                 </div>
-                                                {t.especialidad && (
+                                                {t.especialidad ? (
                                                     <div className="text-xs text-default-400 font-medium">
                                                         Especialidad: {t.especialidad.nombre}
                                                     </div>
-                                                )}
-                                                {t.practica && (
+                                                ) : t.practica ? (
                                                     <div className="text-xs text-default-400 font-medium">
                                                         Práctica: {t.practica.nombre}
                                                     </div>
-                                                )}
+                                                ) : null}
                                                 {t.sede && (
                                                     <div className="text-xs text-default-400">
                                                         Sede: {t.sede.nombre}
@@ -291,6 +291,16 @@ export default function AgendaMedico() {
                                                             className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium"
                                                         >
                                                             Reprogramar
+                                                        </Button>
+                                                    )}
+                                                    {puedeCancelar && (
+                                                        <Button
+                                                            size="sm"
+                                                            isLoading={accionando === id}
+                                                            onPress={() => cambiarEstadoTurno(id, 'CANCELADO', 'Turno cancelado.')}
+                                                            className="border border-danger bg-danger/10 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium"
+                                                        >
+                                                            Cancelar
                                                         </Button>
                                                     )}
                                                     <Button
