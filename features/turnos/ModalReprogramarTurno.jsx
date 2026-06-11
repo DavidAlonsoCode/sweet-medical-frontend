@@ -117,12 +117,12 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
 
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-white/30 dark:border-zinc-800/50 rounded-2xl shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-white/30 dark:border-zinc-800/50 rounded-2xl shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-reprogramar-title">
                 
                 {/* Header */}
                 <div className="p-5 border-b border-divider flex items-center justify-between">
                     <div>
-                        <h2 className="text-xl font-bold text-foreground">Reprogramar Turno</h2>
+                        <h2 id="modal-reprogramar-title" className="text-xl font-bold text-foreground">Reprogramar Turno</h2>
                         <p className="text-xs text-default-500">
                             Modificando turno con el Dr. {turno.medicoMatricula}
                         </p>
@@ -130,6 +130,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
                     <button 
                         onClick={onClose}
                         className="text-default-400 hover:text-default-600 dark:hover:text-default-200 transition-colors p-1 rounded-full hover:bg-default-100"
+                        aria-label="Cerrar modal"
                     >
                         &times;
                     </button>
@@ -171,7 +172,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
                     </div>
 
                     {error && (
-                        <div className="flex items-center gap-2.5 text-sm text-danger-700 bg-danger-50 dark:bg-danger-950/20 p-3.5 border border-danger-200 dark:border-danger-900/30 rounded-xl">
+                        <div className="flex items-center gap-2.5 text-sm text-danger-700 bg-danger-50 dark:bg-danger-950/20 p-3.5 border border-danger-200 dark:border-danger-900/30 rounded-xl" role="alert">
                             <AlertCircle size={18} className="shrink-0" />
                             <span>{error}</span>
                         </div>
@@ -210,6 +211,8 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
                                                         key={index}
                                                         type="button"
                                                         onClick={() => setSelectedSlot(slot)}
+                                                        aria-label={`Seleccionar horario ${slot.hora} el ${slot.fecha}`}
+                                                        aria-pressed={esSeleccionado}
                                                         className={`
                                                             py-2 px-3 text-xs rounded-lg font-medium border text-center transition-all duration-200
                                                             ${esSeleccionado 

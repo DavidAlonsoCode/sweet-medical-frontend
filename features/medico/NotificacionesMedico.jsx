@@ -86,6 +86,7 @@ export default function NotificacionesMedico({ onCountChange }) {
                         variant={filtro === 'todas' ? 'solid' : 'flat'}
                         color={filtro === 'todas' ? 'primary' : 'default'}
                         onPress={() => setFiltro('todas')}
+                        aria-pressed={filtro === 'todas'}
                     >
                         Todas ({notifs.length})
                     </Button>
@@ -94,6 +95,7 @@ export default function NotificacionesMedico({ onCountChange }) {
                         variant={filtro === 'no-leidas' ? 'solid' : 'flat'}
                         color={filtro === 'no-leidas' ? 'primary' : 'default'}
                         onPress={() => setFiltro('no-leidas')}
+                        aria-pressed={filtro === 'no-leidas'}
                     >
                         No leídas ({unreadCount})
                     </Button>
@@ -102,6 +104,7 @@ export default function NotificacionesMedico({ onCountChange }) {
                         variant={filtro === 'leidas' ? 'solid' : 'flat'}
                         color={filtro === 'leidas' ? 'primary' : 'default'}
                         onPress={() => setFiltro('leidas')}
+                        aria-pressed={filtro === 'leidas'}
                     >
                         Leídas ({notifs.length - unreadCount})
                     </Button>
@@ -114,6 +117,7 @@ export default function NotificacionesMedico({ onCountChange }) {
                         variant="flat"
                         startContent={<CheckCircle2 size={15} />}
                         onPress={marcarTodasLeidas}
+                        aria-label="Marcar todas las notificaciones como leídas"
                     >
                         Marcar todas como leídas
                     </Button>
@@ -152,6 +156,7 @@ export default function NotificacionesMedico({ onCountChange }) {
                                             onPress={() => marcarLeida(id)}
                                             startContent={<CheckCheck size={16} />}
                                             className="shrink-0"
+                                            aria-label={`Marcar como leída la notificación: ${n.mensaje}`}
                                         >
                                             Marcar como leída
                                         </Button>

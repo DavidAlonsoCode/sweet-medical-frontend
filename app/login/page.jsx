@@ -111,7 +111,7 @@ export default function LoginPage() {
                             </TextField>
 
                             {error && (
-                                <div className="flex items-center gap-2 text-sm text-danger bg-danger-50 border border-danger-100 rounded-medium px-3 py-2">
+                                <div className="flex items-center gap-2 text-sm text-danger bg-danger-50 border border-danger-100 rounded-medium px-3 py-2" role="alert">
                                     <AlertCircle size={16} className="shrink-0" />
                                     <span>{error}</span>
                                 </div>

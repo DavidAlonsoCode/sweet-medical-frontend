@@ -198,13 +198,13 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
         <div className="flex flex-col gap-6">
             
             {localSuccess && (
-                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
+                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in" role="status">
                     <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{localSuccess}</span>
                 </div>
             )}
             {localError && (
-                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
+                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in" role="alert">
                     <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
                     <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{localError}</span>
                 </div>
@@ -225,12 +225,14 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                 <button 
                                     onClick={handlePrevMonth}
                                     className="p-1.5 hover:bg-default-100 transition-colors text-default-600"
+                                    aria-label="Mes anterior"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
                                 <button 
                                     onClick={handleNextMonth}
                                     className="p-1.5 hover:bg-default-100 transition-colors text-default-600 border-l border-default-200"
+                                    aria-label="Mes siguiente"
                                 >
                                     <ChevronRight size={16} />
                                 </button>
@@ -278,6 +280,16 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                 <div
                                     key={i}
                                     onClick={() => setSelectedDay(c.fecha)}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={esSeleccionado}
+                                    aria-label={`Día ${c.dia} de ${NOMBRE_MESES[c.fecha.getMonth()]}, ${turnosDia.length} turnos programados`}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setSelectedDay(c.fecha);
+                                        }
+                                    }}
                                     className={`
                                         min-h-[75px] md:min-h-[105px] border rounded-xl p-1.5 flex flex-col justify-between cursor-pointer transition-all duration-200
                                         ${c.esMesActual 
@@ -347,7 +359,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                 </div>
 
                 {/* Detalle del Día Seleccionado (Side Panel) */}
-                <div className="bg-content1 rounded-2xl border border-divider shadow-sm p-4 flex flex-col gap-4 h-fit">
+                <div className="bg-content1 rounded-2xl border border-divider shadow-sm p-4 flex flex-col gap-4 h-fit" role="region" aria-label="Detalle del día seleccionado">
                     <div className="border-b border-divider pb-3">
                         <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                             <CalendarIcon size={18} className="text-primary" />
@@ -433,6 +445,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                                     isLoading={accionando === id}
                                                     onPress={() => handleConfirmar(id)}
                                                     className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
+                                                    aria-label={`Confirmar turno de ${pacientesMap[t.pacienteDni] || t.pacienteDni} a las ${tTime ? tTime.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : ''}`}
                                                 >
                                                     Confirmar
                                                 </Button>
@@ -443,6 +456,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                                     isLoading={accionando === id}
                                                     onPress={() => handleRealizado(id)}
                                                     className="border border-secondary bg-secondary/10 hover:bg-secondary hover:text-white text-secondary transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
+                                                    aria-label={`Marcar como realizado turno de ${pacientesMap[t.pacienteDni] || t.pacienteDni} a las ${tTime ? tTime.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : ''}`}
                                                 >
                                                     Realizado
                                                 </Button>
@@ -454,6 +468,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                                     size="sm"
                                                     onPress={() => setVerHistorialPacienteDni(t.pacienteDni)}
                                                     className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
+                                                    aria-label={`Ver historial de ${pacientesMap[t.pacienteDni] || t.pacienteDni}`}
                                                 >
                                                     Historial
                                                 </Button>
@@ -466,6 +481,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                                     isLoading={accionando === id}
                                                     onPress={() => setReprogramandoTurno(t)}
                                                     className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
+                                                    aria-label={`Reprogramar turno ${rol === 'PACIENTE' ? `de Dr. ${medicosMap[t.medicoMatricula] || t.medicoMatricula}` : `de ${pacientesMap[t.pacienteDni] || t.pacienteDni}`} a las ${tTime ? tTime.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : ''}`}
                                                 >
                                                     Reprogramar
                                                 </Button>
@@ -478,6 +494,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                                                     isLoading={accionando === id}
                                                     onPress={() => handleCancelar(id)}
                                                     className="border border-danger bg-danger/5 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium text-xs h-8 px-3"
+                                                    aria-label={`Cancelar turno ${rol === 'PACIENTE' ? `de Dr. ${medicosMap[t.medicoMatricula] || t.medicoMatricula}` : `de ${pacientesMap[t.pacienteDni] || t.pacienteDni}`} a las ${tTime ? tTime.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : ''}`}
                                                 >
                                                     Cancelar
                                                 </Button>

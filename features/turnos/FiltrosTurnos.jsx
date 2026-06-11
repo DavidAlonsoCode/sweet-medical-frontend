@@ -73,6 +73,8 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
     const ClearButton = ({ onClear }) => (
         <div
             role="button"
+            aria-label="Limpiar filtro"
+            tabIndex={0}
             className="p-1 -mr-1 rounded-full text-default-400 hover:text-default-700 hover:bg-default-200 transition-all cursor-pointer z-10"
             // Atrapamos el evento onPointerDown antes de que HeroUI abra el desplegable
             onPointerDown={(e) => {
@@ -83,6 +85,13 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
                 e.stopPropagation();
                 e.preventDefault();
                 onClear();
+            }}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    onClear();
+                }
             }}
         >
             <X size={14} />

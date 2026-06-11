@@ -208,14 +208,14 @@ export default function PacientePerfilPage() {
                         <h2 className="text-base font-semibold text-foreground border-b border-divider pb-2">Editar Información Personal</h2>
 
                         {successMsg && (
-                            <div className="flex items-center gap-2 text-sm text-success-700 bg-success-50 p-3.5 rounded-medium border border-success-200">
+                            <div className="flex items-center gap-2 text-sm text-success-700 bg-success-50 p-3.5 rounded-medium border border-success-200" role="status">
                                 <CheckCircle size={16} className="shrink-0" />
                                 <span>{successMsg}</span>
                             </div>
                         )}
 
                         {errorMsg && (
-                            <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3.5 rounded-medium border border-danger-200">
+                            <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3.5 rounded-medium border border-danger-200" role="alert">
                                 <AlertCircle size={16} className="shrink-0" />
                                 <span>{errorMsg}</span>
                             </div>

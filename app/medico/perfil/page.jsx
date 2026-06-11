@@ -567,14 +567,14 @@ export default function MedicoPerfilPage() {
                                 <h2 className="text-sm font-semibold text-foreground border-b border-divider pb-2">Editar Datos Básicos</h2>
 
                                 {successMsg && (
-                                    <div className="flex items-center gap-2 text-sm text-success-700 bg-success-50 p-3 rounded-medium border border-success-200">
+                                    <div className="flex items-center gap-2 text-sm text-success-700 bg-success-50 p-3 rounded-medium border border-success-200" role="status">
                                         <CheckCircle size={16} className="shrink-0" />
                                         <span>{successMsg}</span>
                                     </div>
                                 )}
 
                                 {errorMsg && (
-                                    <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3 rounded-medium border border-danger-200">
+                                    <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3 rounded-medium border border-danger-200" role="alert">
                                         <AlertCircle size={16} className="shrink-0" />
                                         <span>{errorMsg}</span>
                                     </div>
@@ -720,14 +720,14 @@ export default function MedicoPerfilPage() {
                                     </h3>
 
                                     {serviceSuccess && (
-                                        <div className="flex items-center gap-2 text-xs text-success-700 bg-success-50 p-2.5 rounded-medium border border-success-200">
+                                        <div className="flex items-center gap-2 text-xs text-success-700 bg-success-50 p-2.5 rounded-medium border border-success-200" role="status">
                                             <CheckCircle size={14} className="shrink-0" />
                                             <span>{serviceSuccess}</span>
                                         </div>
                                     )}
 
                                     {serviceError && (
-                                        <div className="flex items-center gap-2 text-xs text-danger-700 bg-danger-50 p-2.5 rounded-medium border border-danger-200">
+                                        <div className="flex items-center gap-2 text-xs text-danger-700 bg-danger-50 p-2.5 rounded-medium border border-danger-200" role="alert">
                                             <AlertCircle size={14} className="shrink-0" />
                                             <span>{serviceError}</span>
                                         </div>
@@ -816,6 +816,7 @@ export default function MedicoPerfilPage() {
                                                                         variant="flat"
                                                                         onPress={() => startEditingService(srv)}
                                                                         title="Editar precio y duración"
+                                                                        aria-label="Editar precio y duración"
                                                                     >
                                                                         <Edit2 size={14} className="text-default-600" />
                                                                     </Button>
@@ -827,6 +828,7 @@ export default function MedicoPerfilPage() {
                                                                         onPress={() => handleDeleteService(srv.id, srv.tipo)}
                                                                         isLoading={serviceActionId === srv.id}
                                                                         title="Desasociar servicio"
+                                                                        aria-label="Desasociar servicio"
                                                                     >
                                                                         <Trash2 size={14} />
                                                                     </Button>
@@ -919,14 +921,14 @@ export default function MedicoPerfilPage() {
                                     </h3>
 
                                     {dispSuccess && (
-                                        <div className="flex items-center gap-2 text-xs text-success-700 bg-success-50 p-2.5 rounded-medium border border-success-200">
+                                        <div className="flex items-center gap-2 text-xs text-success-700 bg-success-50 p-2.5 rounded-medium border border-success-200" role="status">
                                             <CheckCircle size={14} className="shrink-0" />
                                             <span>{dispSuccess}</span>
                                         </div>
                                     )}
 
                                     {dispError && (
-                                        <div className="flex items-center gap-2 text-xs text-danger-700 bg-danger-50 p-2.5 rounded-medium border border-danger-200">
+                                        <div className="flex items-center gap-2 text-xs text-danger-700 bg-danger-50 p-2.5 rounded-medium border border-danger-200" role="alert">
                                             <AlertCircle size={14} className="shrink-0" />
                                             <span>{dispError}</span>
                                         </div>
@@ -1027,6 +1029,7 @@ export default function MedicoPerfilPage() {
                                                                         variant="flat"
                                                                         onPress={() => startEditing(disp)}
                                                                         title="Editar bloque"
+                                                                        aria-label="Editar bloque"
                                                                     >
                                                                         <Edit2 size={14} className="text-default-600" />
                                                                     </Button>
@@ -1038,6 +1041,7 @@ export default function MedicoPerfilPage() {
                                                                         onPress={() => handleDeleteDisponibilidad(disp.id)}
                                                                         isLoading={dispActionId === disp.id}
                                                                         title="Eliminar bloque"
+                                                                        aria-label="Eliminar bloque"
                                                                     >
                                                                         <Trash2 size={14} />
                                                                     </Button>
@@ -1101,7 +1105,7 @@ export default function MedicoPerfilPage() {
                                 </div>
 
                                 {consultarSlotsError && (
-                                    <div className="flex items-center gap-2 text-xs text-danger-700 bg-danger-50 p-2.5 rounded-medium border border-danger-200">
+                                    <div className="flex items-center gap-2 text-xs text-danger-700 bg-danger-50 p-2.5 rounded-medium border border-danger-200" role="alert">
                                         <AlertCircle size={14} className="shrink-0" />
                                         <span>{consultarSlotsError}</span>
                                     </div>

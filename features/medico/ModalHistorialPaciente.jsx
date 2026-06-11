@@ -68,12 +68,12 @@ export default function ModalHistorialPaciente({ pacienteDni, onClose }) {
 
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-white/30 dark:border-zinc-800/50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-white/30 dark:border-zinc-800/50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-historial-title">
                 
                 {/* Header */}
                 <div className="p-5 border-b border-divider flex items-center justify-between">
                     <div>
-                        <h2 className="text-xl font-bold text-foreground">
+                        <h2 id="modal-historial-title" className="text-xl font-bold text-foreground">
                             Historial de Turnos de {pacienteNombre || 'Paciente'}
                         </h2>
                         <p className="text-xs text-default-500">
@@ -83,6 +83,7 @@ export default function ModalHistorialPaciente({ pacienteDni, onClose }) {
                     <button 
                         onClick={onClose}
                         className="text-default-400 hover:text-default-600 dark:hover:text-default-200 transition-colors p-1 rounded-full hover:bg-default-100"
+                        aria-label="Cerrar modal"
                     >
                         &times;
                     </button>
@@ -91,7 +92,7 @@ export default function ModalHistorialPaciente({ pacienteDni, onClose }) {
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto p-5 space-y-4">
                     {error && (
-                        <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
+                        <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in" role="alert">
                             <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
                             <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{error}</span>
                             <Button

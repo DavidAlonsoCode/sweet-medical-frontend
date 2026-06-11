@@ -83,8 +83,8 @@ const convertirHora24 = (horaTexto) => {
 
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl p-6 shadow-xl w-full max-w-md">
-                <h2 className="text-lg font-bold mb-4">
+            <div className="bg-white rounded-xl p-6 shadow-xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-title">
+                <h2 id="modal-confirmar-title" className="text-lg font-bold mb-4">
                     Confirmar reserva
                 </h2>
 
@@ -96,7 +96,7 @@ const convertirHora24 = (horaTexto) => {
                 </div>
 
                 {error && (
-                    <div className="mb-4 p-3 rounded bg-red-100 text-red-700">
+                    <div className="mb-4 p-3 rounded bg-red-100 text-red-700" role="alert">
                         {error}
                     </div>
                 )}

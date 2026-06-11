@@ -13,7 +13,7 @@ export default function Paginacion({ meta, onChangePage }) {
     const hasta = Math.min(currentPage * itemsPerPage, totalItems)
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+        <nav aria-label="Paginación" className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
             <p className="text-xs text-default-500">
                 Mostrando {desde}–{hasta} de {totalItems} turnos
             </p>
@@ -52,6 +52,6 @@ export default function Paginacion({ meta, onChangePage }) {
                     <ChevronRight size={16} />
                 </Button>
             </div>
-        </div>
+        </nav>
     )
 }

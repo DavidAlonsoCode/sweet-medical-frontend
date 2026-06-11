@@ -93,13 +93,13 @@ export default function BuscadorTurnos() {
             />
 
             {successMsg && (
-                <div className="text-sm text-success-700 bg-success-50 p-3 rounded-medium border border-success-200">
+                <div className="text-sm text-success-700 bg-success-50 p-3 rounded-medium border border-success-200" role="status">
                     {successMsg}
                 </div>
             )}
 
             {error && (
-                <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3 rounded-medium border border-danger-200">
+                <div className="flex items-center gap-2 text-sm text-danger-700 bg-danger-50 p-3 rounded-medium border border-danger-200" role="alert">
                     <AlertCircle size={16} className="shrink-0" />
                     {error}
                 </div>
@@ -125,6 +125,8 @@ export default function BuscadorTurnos() {
                                 color={sortBy === 'fecha' ? "primary" : "default"}
                                 onPress={() => handleOrdenar('fecha')}
                                 startContent={<ArrowUpDown size={14} />}
+                                aria-label={`Ordenar por fecha ${sortBy === 'fecha' ? (order === 'asc' ? 'ascendente' : 'descendente') : ''}`}
+                                aria-pressed={sortBy === 'fecha'}
                             >
                                 Fecha {sortBy === 'fecha' ? (order === 'asc' ? '↑' : '↓') : ''}
                             </Button>
@@ -134,6 +136,8 @@ export default function BuscadorTurnos() {
                                 color={sortBy === 'costo' ? "primary" : "default"}
                                 onPress={() => handleOrdenar('costo')}
                                 startContent={<ArrowUpDown size={14} />}
+                                aria-label={`Ordenar por costo ${sortBy === 'costo' ? (order === 'asc' ? 'ascendente' : 'descendente') : ''}`}
+                                aria-pressed={sortBy === 'costo'}
                             >
                                 Costo {sortBy === 'costo' ? (order === 'asc' ? '↑' : '↓') : ''}
                             </Button>

@@ -166,13 +166,13 @@ export default function AgendaMedico() {
             </div>
 
             {successMsg && (
-                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
+                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in" role="status">
                     <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{successMsg}</span>
                 </div>
             )}
             {error && (
-                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
+                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in" role="alert">
                     <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
                     <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{error}</span>
                 </div>
@@ -204,6 +204,7 @@ export default function AgendaMedico() {
                                     variant={isActive ? "solid" : "flat"}
                                     color={isActive ? "primary" : "default"}
                                     onPress={() => setFiltroEstado(e)}
+                                    aria-pressed={isActive}
                                     className={`
                                         capitalize transition-all duration-200 text-xs h-7 px-3
                                         ${isActive ? 'font-bold' : 'opacity-80'}
@@ -270,6 +271,7 @@ export default function AgendaMedico() {
                                                             isLoading={accionando === id} 
                                                             onPress={() => cambiarEstadoTurno(id, 'CONFIRMADO', 'Turno confirmado.')}
                                                             className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium"
+                                                            aria-label={`Confirmar turno de paciente ${pacientesNombres[t.pacienteDni] || t.pacienteDni} el ${fechaHora ? fechaHora.toLocaleDateString('es-AR') : ''}`}
                                                         >
                                                             Confirmar
                                                         </Button>
@@ -280,6 +282,7 @@ export default function AgendaMedico() {
                                                             isLoading={accionando === id} 
                                                             onPress={() => cambiarEstadoTurno(id, 'REALIZADO', 'Turno marcado como realizado.')}
                                                             className="border border-secondary bg-secondary/10 hover:bg-secondary hover:text-white text-secondary transition-all duration-200 shadow-sm font-medium"
+                                                            aria-label={`Marcar como realizado turno de paciente ${pacientesNombres[t.pacienteDni] || t.pacienteDni} el ${fechaHora ? fechaHora.toLocaleDateString('es-AR') : ''}`}
                                                         >
                                                             Realizado
                                                         </Button>
@@ -289,6 +292,7 @@ export default function AgendaMedico() {
                                                             size="sm"
                                                             onPress={() => setReprogramandoTurno(t)}
                                                             className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium"
+                                                            aria-label={`Reprogramar turno de paciente ${pacientesNombres[t.pacienteDni] || t.pacienteDni} el ${fechaHora ? fechaHora.toLocaleDateString('es-AR') : ''}`}
                                                         >
                                                             Reprogramar
                                                         </Button>
@@ -299,6 +303,7 @@ export default function AgendaMedico() {
                                                             isLoading={accionando === id}
                                                             onPress={() => cambiarEstadoTurno(id, 'CANCELADO', 'Turno cancelado.')}
                                                             className="border border-danger bg-danger/10 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium"
+                                                            aria-label={`Cancelar turno de paciente ${pacientesNombres[t.pacienteDni] || t.pacienteDni} el ${fechaHora ? fechaHora.toLocaleDateString('es-AR') : ''}`}
                                                         >
                                                             Cancelar
                                                         </Button>
@@ -307,6 +312,7 @@ export default function AgendaMedico() {
                                                         size="sm"
                                                         onPress={() => setVerHistorialPacienteDni(t.pacienteDni)}
                                                         className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium"
+                                                        aria-label={`Ver historial del paciente ${pacientesNombres[t.pacienteDni] || t.pacienteDni}`}
                                                     >
                                                         Historial
                                                     </Button>

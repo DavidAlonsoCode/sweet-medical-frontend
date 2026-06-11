@@ -46,7 +46,13 @@ export default function TurnoCard({ turno, onReservar }) {
 
             {onReservar && (
                 <div className="p-4 pt-2">
-                    <Button color="primary" fullWidth size="sm" onPress={() => onReservar(turno)}>
+                    <Button 
+                        color="primary" 
+                        fullWidth 
+                        size="sm" 
+                        onPress={() => onReservar(turno)}
+                        aria-label={`Reservar turno con el Dr. ${turno.medico} el ${turno.fecha} a las ${turno.hora} hs`}
+                    >
                         Reservar turno
                     </Button>
                 </div>

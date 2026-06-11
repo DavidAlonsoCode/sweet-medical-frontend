@@ -165,13 +165,13 @@ export default function MisTurnos() {
             </div>
 
             {successMsg && (
-                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
+                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in" role="status">
                     <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{successMsg}</span>
                 </div>
             )}
             {error && (
-                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
+                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in" role="alert">
                     <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
                     <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{error}</span>
                 </div>
@@ -240,6 +240,7 @@ export default function MisTurnos() {
                                                     size="sm"
                                                     onPress={() => setReprogramandoTurno(t)}
                                                     className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium"
+                                                    aria-label={`Reprogramar turno con Dr. ${medicosMap[t.medicoMatricula] || t.medicoMatricula} el ${fechaHora ? fechaHora.toLocaleDateString('es-AR') : ''}`}
                                                 >
                                                     Reprogramar
                                                 </Button>
@@ -250,6 +251,7 @@ export default function MisTurnos() {
                                                     isLoading={cancelando === id}
                                                     onPress={() => handleCancelar(id)}
                                                     className="border border-danger bg-danger/5 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium"
+                                                    aria-label={`Cancelar turno con Dr. ${medicosMap[t.medicoMatricula] || t.medicoMatricula} el ${fechaHora ? fechaHora.toLocaleDateString('es-AR') : ''}`}
                                                 >
                                                     Cancelar
                                                 </Button>
