@@ -8,20 +8,31 @@
 }
 
 .fondo-sweet {
-    /* 60% de opacidad para dejar ver la imagen de los caramelos */
+    /* Swiss Medical style: A clean, cool, translucent blue-white gradient */
     background-image:
-            linear-gradient(rgba(255, 240, 245, 0.6), rgba(255, 240, 245, 0.6)),
-            url('../public/fondo_caramelos.png');
+        linear-gradient(rgba(240, 249, 255, 0.05), rgba(255, 255, 255, 0.15)),
+        url('../public/fondoPC.jpg');
     background-attachment: fixed;
     background-size: cover;
     background-position: center;
     background-color: transparent !important;
 }
 
-/* Efecto de cristal para que las tarjetas resalten sobre los caramelos */
-.bg-card, .bg-content1 {
-    background-color: rgba(255, 255, 255, 0.75) !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+/* Efecto corporativo limpio para tarjetas */
+.bg-card,
+.bg-content1:not([role="tablist"]) {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+/* Permite que el TabList de HeroUI use su propio color de fondo (no heredar bg-content1) */
+[data-slot="tabList"].bg-content1 {
+    background-color: unset !important;
+    backdrop-filter: unset;
+    -webkit-backdrop-filter: unset;
+    border: unset;
+    box-shadow: unset;
 }

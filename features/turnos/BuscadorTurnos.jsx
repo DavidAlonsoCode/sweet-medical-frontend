@@ -7,7 +7,8 @@ import { useAuth } from '@/lib/AuthContext'
 import FiltrosTurnos from './FiltrosTurnos'
 import TurnoCard from './TurnoCard'
 import Paginacion from './Paginacion'
-import ModalConfirmarTurno from './ModalConfirmarTurno'
+import ModalCarritoTurnos from './ModalCarritoTurnos'
+import { motion, AnimatePresence } from 'framer-motion'
 import Spinner from '@/components/Spinner'
 import { Button } from '@heroui/react'
 
@@ -29,7 +30,8 @@ export default function BuscadorTurnos() {
     const [resultado, setResultado] = useState(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const [turnoSeleccionado, setTurnoSeleccionado] = useState(null)
+    const [carrito, setCarrito] = useState([])
+    const [verCarrito, setVerCarrito] = useState(false)
     const [successMsg, setSuccessMsg] = useState('')
 
     const buscar = async (newPage = 1) => {
@@ -76,10 +78,23 @@ export default function BuscadorTurnos() {
         if (resultado) buscar(1)
     }
 
-    const handleReservaExitosa = () => {
-        setTurnoSeleccionado(null)
-        setSuccessMsg('Turno reservado correctamente.')
+    const handleReservaExitosa = (cantidad) => {
+        setVerCarrito(false)
+        setCarrito([])
+        setSuccessMsg(`Se reservaron ${cantidad} turnos correctamente.`)
         buscar(page)
+    }
+
+    const toggleCarrito = (turno) => {
+        setCarrito(prev => {
+            const index = prev.findIndex(t => t.id === turno.id) // backend podria devolver .id o ._id pero TurnoCard asume objecto turno. let's use combination of date+time+matricula as unique key if id isn't there
+            const isEnCarrito = prev.some(t => t.matricula === turno.matricula && t.fecha === turno.fecha && t.hora === turno.hora)
+            if (isEnCarrito) {
+                return prev.filter(t => !(t.matricula === turno.matricula && t.fecha === turno.fecha && t.hora === turno.hora))
+            } else {
+                return [...prev, turno]
+            }
+        })
     }
 
     return (
@@ -105,71 +120,100 @@ export default function BuscadorTurnos() {
                 </div>
             )}
 
-            {loading && (
-                <div className="flex justify-center py-12">
-                    <Spinner size="lg" />
-                </div>
-            )}
-
-            {!loading && resultado && (
-                <div className="flex flex-col gap-4">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-content1 p-3 rounded-2xl border border-divider">
-                        <p className="text-sm text-default-500 font-medium ml-1">
-                            {resultado.meta?.totalItems ?? 0} turnos disponibles
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs text-default-500 mr-1">Ordenar por:</span>
-                            <Button
-                                size="sm"
-                                variant={sortBy === 'fecha' ? "solid" : "bordered"}
-                                color={sortBy === 'fecha' ? "primary" : "default"}
-                                onPress={() => handleOrdenar('fecha')}
-                                startContent={<ArrowUpDown size={14} />}
-                            >
-                                Fecha {sortBy === 'fecha' ? (order === 'asc' ? '↑' : '↓') : ''}
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant={sortBy === 'costo' ? "solid" : "bordered"}
-                                color={sortBy === 'costo' ? "primary" : "default"}
-                                onPress={() => handleOrdenar('costo')}
-                                startContent={<ArrowUpDown size={14} />}
-                            >
-                                Costo {sortBy === 'costo' ? (order === 'asc' ? '↑' : '↓') : ''}
-                            </Button>
-                        </div>
+            {carrito.length > 0 && (
+                <motion.div 
+                    initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+                    className="sticky top-4 z-40 bg-white/90 backdrop-blur-md shadow-lg border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+                >
+                    <div>
+                        <p className="font-bold text-sky-900">Carrito de Preselección</p>
+                        <p className="text-sm text-slate-600">Tienes <b>{carrito.length}</b> turnos seleccionados para reservar.</p>
                     </div>
-
-                    {resultado.data?.length === 0 ? (
-                        <div className="text-center py-12 text-default-500 text-sm bg-content1 rounded-2xl border border-divider">
-                            No se encontraron turnos disponibles con los filtros aplicados.
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {resultado.data.map((turno, i) => (
-                                <TurnoCard key={i} turno={turno} onReservar={setTurnoSeleccionado} />
-                            ))}
-                        </div>
-                    )}
-
-                    <Paginacion
-                        meta={resultado.meta}
-                        onChangePage={(p) => buscar(p)}
-                    />
-                </div>
+                    <Button 
+                        color="primary" 
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold w-full sm:w-auto shadow-sm"
+                        onPress={() => setVerCarrito(true)}
+                    >
+                        Ver y Confirmar ({carrito.length})
+                    </Button>
+                </motion.div>
             )}
 
-            {!loading && !resultado && (
-                <div className="text-center py-16 text-default-500 text-sm bg-content1 rounded-2xl border border-divider">
-                    Aplica los filtros y presioná <span className="font-medium text-foreground">Buscar</span> para ver la cartilla de turnos.
-                </div>
-            )}
+            <AnimatePresence mode="wait">
+                {loading && (
+                    <motion.div key="loading" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex justify-center py-12">
+                        <Spinner size="lg" />
+                    </motion.div>
+                )}
 
-            {turnoSeleccionado && (
-                <ModalConfirmarTurno
-                    turno={turnoSeleccionado}
-                    onClose={() => setTurnoSeleccionado(null)}
+                {!loading && resultado && (
+                    <motion.div key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-4">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 !bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border !border-sky-300 rounded-2xl shadow-sm w-full">
+                            <p className="text-sm text-default-500 font-medium ml-1">
+                                {resultado.meta?.totalItems ?? 0} turnos disponibles
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs text-default-500 mr-1">Ordenar por:</span>
+                                <Button
+                                    size="sm"
+                                    onPress={() => handleOrdenar('fecha')}
+                                    startContent={<ArrowUpDown size={14} />}
+                                    className={sortBy === 'fecha' ? "border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 shadow-sm font-bold" : "border-default-200 text-default-500"}
+                                    variant={sortBy === 'fecha' ? "solid" : "bordered"}
+                                >
+                                    Fecha {sortBy === 'fecha' ? (order === 'asc' ? '↑' : '↓') : ''}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    onPress={() => handleOrdenar('costo')}
+                                    startContent={<ArrowUpDown size={14} />}
+                                    className={sortBy === 'costo' ? "border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 shadow-sm font-bold" : "border-default-200 text-default-500"}
+                                    variant={sortBy === 'costo' ? "solid" : "bordered"}
+                                >
+                                    Costo {sortBy === 'costo' ? (order === 'asc' ? '↑' : '↓') : ''}
+                                </Button>
+                            </div>
+                        </div>
+
+                        {resultado.data?.length === 0 ? (
+                            <div className="text-center py-12 text-default-500 text-sm bg-content1 rounded-2xl border border-divider">
+                                No se encontraron turnos disponibles con los filtros aplicados.
+                            </div>
+                        ) : (
+                            <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <AnimatePresence>
+                                {resultado.data.map((turno, i) => {
+                                    const enCarrito = carrito.some(t => t.matricula === turno.matricula && t.fecha === turno.fecha && t.hora === turno.hora)
+                                    return (
+                                        <motion.div key={turno.id || `${turno.matricula}-${turno.fecha}-${turno.hora}`} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.2 }}>
+                                            <TurnoCard turno={turno} enCarrito={enCarrito} onToggleCarrito={toggleCarrito} />
+                                        </motion.div>
+                                    )
+                                })}
+                                </AnimatePresence>
+                            </motion.div>
+                        )}
+
+                        <Paginacion
+                            meta={resultado.meta}
+                            onChangePage={(p) => buscar(p)}
+                        />
+                    </motion.div>
+                )}
+
+                {!loading && !resultado && (
+                    <motion.div key="empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="text-center py-16 text-default-500 text-sm bg-content1 rounded-2xl border border-divider">
+                        Aplica los filtros y presioná <span className="font-medium text-foreground">Buscar</span> para ver la cartilla de turnos.
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {verCarrito && (
+                <ModalCarritoTurnos
+                    turnos={carrito}
+                    onClose={() => setVerCarrito(false)}
                     onSuccess={handleReservaExitosa}
+                    onRemove={toggleCarrito}
                 />
             )}
         </div>

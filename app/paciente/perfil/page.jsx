@@ -8,6 +8,7 @@ import api from '@/lib/api'
 import Spinner from '@/components/Spinner'
 import Navbar from '@/components/Navbar'
 import { Card, Button, Avatar, Select, Label, ListBox, TextField, Input } from '@heroui/react'
+import { motion } from 'framer-motion'
 
 export default function PacientePerfilPage() {
     const { user, updateUser, loading: authLoading } = useAuth()
@@ -160,7 +161,12 @@ export default function PacientePerfilPage() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-background">
+        <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4 }}
+            className="min-h-screen flex flex-col"
+        >
             <Navbar />
 
             <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
@@ -171,7 +177,7 @@ export default function PacientePerfilPage() {
                         variant="light"
                         onPress={() => router.push('/paciente')}
                         startContent={<ArrowLeft size={16} />}
-                        className="text-default-500 hover:text-foreground"
+                        className="text-slate-700 font-medium hover:text-slate-900 bg-white/70 hover:bg-white border border-white/50 shadow-sm rounded-full backdrop-blur-sm"
                     >
                         Volver al Panel
                     </Button>
@@ -203,7 +209,7 @@ export default function PacientePerfilPage() {
                 </Card>
 
                 {/* Formulario de Modificación */}
-                <Card className="w-full bg-content1 border border-divider shadow-sm">
+                <Card className="w-full border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
                     <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
                         <h2 className="text-base font-semibold text-foreground border-b border-divider pb-2">Editar Información Personal</h2>
 
@@ -330,6 +336,6 @@ export default function PacientePerfilPage() {
                     </form>
                 </Card>
             </main>
-        </div>
+        </motion.div>
     )
 }

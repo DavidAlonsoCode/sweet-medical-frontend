@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Stethoscope, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '@/lib/AuthContext'
+import { motion } from 'framer-motion'
 import api from '@/lib/api'
 import { Card, TextField, Label, Input, Button } from '@heroui/react'
 
@@ -58,24 +59,29 @@ export default function LoginPage() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center px-4">
+        <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4 }}
+            className="min-h-screen flex items-center justify-center p-4"
+        >
             <div className="w-full max-w-sm">
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4">
-                        <Stethoscope size={24} className="text-primary" />
+                <div className="text-center mb-8 backdrop-blur-md bg-white/40 p-6 rounded-[2rem] border border-white/40 shadow-sm">
+                    <div className="inline-flex items-center justify-center p-3.5 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 mb-4 shadow-lg shadow-sky-500/30">
+                        <Stethoscope size={36} className="text-white drop-shadow-md" />
                     </div>
-                    <h1 className="text-2xl font-bold text-foreground">Sweet Medical</h1>
-                    <p className="text-sm text-default-500 mt-1">Gestión de turnos médicos</p>
+                    <h1 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-blue-800 tracking-tight">Sweet Medical</h1>
+                    <p className="text-sm font-medium text-sky-900/80 mt-2">Portal de Pacientes y Profesionales</p>
                 </div>
 
-                <Card shadow="sm">
+                <Card shadow="sm" className="!bg-[#881337] border-none">
                     <div className="p-6">
-                        <h2 className="text-base font-semibold text-foreground mb-5">Iniciar sesión</h2>
+                        <h2 className="text-base font-semibold text-white mb-5">Iniciar sesión</h2>
 
                         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                             {/* Nuevo TextField de v3 */}
-                            <TextField isInvalid={!!error}>
-                                <Label>Usuario</Label>
+                            <TextField isInvalid={!!error} classNames={{ label: "text-white/90" }}>
+                                <Label className="text-white/90">Usuario</Label>
                                 <Input
                                     name="usuario"
                                     type="text"
@@ -87,8 +93,8 @@ export default function LoginPage() {
                             </TextField>
 
                             {/* Nuevo TextField de v3 con botón de ver contraseña */}
-                            <TextField isInvalid={!!error}>
-                                <Label>Contraseña</Label>
+                            <TextField isInvalid={!!error} classNames={{ label: "text-white/90" }}>
+                                <Label className="text-white/90">Contraseña</Label>
                                 <div className="relative w-full">
                                     <Input
                                         name="password"
@@ -119,20 +125,15 @@ export default function LoginPage() {
 
                             <Button
                                 type="submit"
-                                color="primary"
                                 isDisabled={loading}
-                                className="mt-1 font-medium w-full"
+                                className="mt-2 font-bold w-full border border-white/20 bg-white hover:bg-white/90 text-[#881337] shadow-sm"
                             >
-                                {loading ? 'Ingresando...' : 'Ingresar'}
+                                {loading ? 'Ingresando...' : 'Iniciar Sesión'}
                             </Button>
                         </form>
                     </div>
                 </Card>
-
-                <p className="text-center text-xs text-default-400 mt-6">
-                    TP Desarrollo &mdash; Gestión de Turnos Médicos
-                </p>
             </div>
-        </main>
+        </motion.div>
     )
 }

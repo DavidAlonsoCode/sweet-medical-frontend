@@ -10,6 +10,7 @@ import { Card, Button, Chip } from "@heroui/react"
 import CalendarioTurnos from '@/features/turnos/CalendarioTurnos'
 import ModalReprogramarTurno from '@/features/turnos/ModalReprogramarTurno'
 import ModalHistorialPaciente from '@/features/medico/ModalHistorialPaciente'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const estadoColor = {
     RESERVADO: 'primary',
@@ -139,17 +140,18 @@ export default function AgendaMedico() {
         <div className="flex flex-col gap-4">
             
             {/* Controladores de Vista */}
-            <div className="flex justify-between items-center bg-content1 p-2.5 border border-divider rounded-xl shadow-sm">
-                <span className="text-sm text-default-500 font-medium ml-1">
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center !bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border !border-sky-300 rounded-2xl shadow-sm mb-2 w-full gap-2">
+                <span className="text-sm font-bold text-sky-900 ml-1 text-center sm:text-left">
                     Visualización de Agenda
                 </span>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
                     <Button
                         size="sm"
                         variant={vista === 'lista' ? 'solid' : 'flat'}
                         color={vista === 'lista' ? 'primary' : 'default'}
                         onPress={() => setVista('lista')}
                         startContent={<List size={14} />}
+                        className="w-full font-medium"
                     >
                         Lista
                     </Button>
@@ -159,6 +161,7 @@ export default function AgendaMedico() {
                         color={vista === 'calendario' ? 'primary' : 'default'}
                         onPress={() => setVista('calendario')}
                         startContent={<CalendarDays size={14} />}
+                        className="w-full font-medium"
                     >
                         Calendario
                     </Button>
@@ -179,38 +182,48 @@ export default function AgendaMedico() {
             )}
 
             {/* Renderizado Condicional de Vistas */}
-            {loading ? (
-                <div className="flex justify-center py-12"><Spinner size="lg" /></div>
-            ) : vista === 'calendario' ? (
-                <CalendarioTurnos 
-                    turnos={turnos}
-                    rol="MEDICO"
-                    currentMonth={currentMonth}
-                    onMonthChange={setCurrentMonth}
-                    onRefresh={refreshData}
-                />
-            ) : (
-                <div className="flex flex-col gap-4">
+            <AnimatePresence mode="wait">
+                {loading ? (
+                    <motion.div 
+                        key="loading"
+                        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}
+                        className="flex justify-center py-12"
+                    >
+                        <Spinner size="lg" />
+                    </motion.div>
+                ) : vista === 'calendario' ? (
+                    <motion.div 
+                        key="calendario"
+                        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}
+                    >
+                        <CalendarioTurnos 
+                            turnos={turnos}
+                            rol="MEDICO"
+                            currentMonth={currentMonth}
+                            onMonthChange={setCurrentMonth}
+                            onRefresh={refreshData}
+                        />
+                    </motion.div>
+                ) : (
+                    <motion.div 
+                        key="lista"
+                        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}
+                        className="flex flex-col gap-4"
+                    >
                     {/* Filtro de estado para la vista lista */}
-                    <div className="flex flex-wrap items-center gap-3 bg-content1/50 p-3 rounded-xl border border-divider">
+                    <div className="flex flex-wrap items-center gap-2 !bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border !border-sky-300 rounded-2xl shadow-sm w-full">
                         <Filter size={16} className="text-default-500" />
                         <span className="text-xs text-default-500 mr-2">Filtrar lista por:</span>
                         {['', 'RESERVADO', 'CONFIRMADO', 'REALIZADO', 'CANCELADO'].map((e) => {
                             const isActive = filtroEstado === e;
                             return (
-                                <Button
+                                <button
                                     key={e}
-                                    size="sm"
-                                    variant={isActive ? "solid" : "flat"}
-                                    color={isActive ? "primary" : "default"}
-                                    onPress={() => setFiltroEstado(e)}
-                                    className={`
-                                        capitalize transition-all duration-200 text-xs h-7 px-3
-                                        ${isActive ? 'font-bold' : 'opacity-80'}
-                                    `}
+                                    onClick={() => setFiltroEstado(e)}
+                                    className={`capitalize font-bold h-7 px-3 rounded-xl transition-all duration-300 text-xs flex items-center justify-center ${isActive ? 'bg-white text-sky-900 shadow-sm scale-105' : 'text-sky-700 hover:bg-white/40'}`}
                                 >
                                     {e?.toLowerCase() || 'Todos'}
-                                </Button>
+                                </button>
                             );
                         })}
                     </div>
@@ -220,7 +233,8 @@ export default function AgendaMedico() {
                             No hay turnos registrados en la lista.
                         </div>
                     ) : (
-                        <div className="flex flex-col gap-3">
+                        <motion.div layout className="flex flex-col gap-3">
+                            <AnimatePresence>
                             {turnos.map((t) => {
                                 const id = t._id || t.id
                                 const fechaHora = t.fechaHora ? new Date(t.fechaHora) : null
@@ -231,8 +245,17 @@ export default function AgendaMedico() {
                                 const puedeCancelar = t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO'
 
                                 return (
-                                    <Card key={id} className="w-full">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3.5 px-5">
+                                    <motion.div
+                                        key={id}
+                                        layout
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.9 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="w-full"
+                                    >
+                                        <Card className="w-full">
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3.5 px-5">
                                             <div className="flex flex-col gap-1 text-sm">
                                                 <div className="flex items-center gap-2 font-semibold text-foreground">
                                                     <User size={16} className="text-primary" />
@@ -258,18 +281,20 @@ export default function AgendaMedico() {
                                                 )}
                                             </div>
 
-                                            <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-divider">
-                                                <Chip size="sm" color={estadoColor[t.estado] || 'default'} variant="flat" className="capitalize font-semibold">
-                                                    {t.estado.toLowerCase()}
-                                                </Chip>
+                                            <div className="flex flex-col items-stretch sm:items-end justify-center gap-3 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-divider w-full sm:w-auto">
+                                                <div className="self-start sm:self-end">
+                                                    <Chip size="sm" color={estadoColor[t.estado] || 'default'} variant="flat" className="capitalize font-semibold">
+                                                        {t.estado.toLowerCase()}
+                                                    </Chip>
+                                                </div>
 
-                                                <div className="flex gap-2">
+                                                <div className="flex flex-col sm:flex-row gap-2 w-full">
                                                     {puedeConfirmar && (
                                                         <Button 
                                                             size="sm" 
                                                             isLoading={accionando === id} 
                                                             onPress={() => cambiarEstadoTurno(id, 'CONFIRMADO', 'Turno confirmado.')}
-                                                            className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium"
+                                                            className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                         >
                                                             Confirmar
                                                         </Button>
@@ -279,7 +304,7 @@ export default function AgendaMedico() {
                                                             size="sm" 
                                                             isLoading={accionando === id} 
                                                             onPress={() => cambiarEstadoTurno(id, 'REALIZADO', 'Turno marcado como realizado.')}
-                                                            className="border border-secondary bg-secondary/10 hover:bg-secondary hover:text-white text-secondary transition-all duration-200 shadow-sm font-medium"
+                                                            className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                         >
                                                             Realizado
                                                         </Button>
@@ -288,7 +313,7 @@ export default function AgendaMedico() {
                                                         <Button
                                                             size="sm"
                                                             onPress={() => setReprogramandoTurno(t)}
-                                                            className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium"
+                                                            className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                         >
                                                             Reprogramar
                                                         </Button>
@@ -298,7 +323,7 @@ export default function AgendaMedico() {
                                                             size="sm"
                                                             isLoading={accionando === id}
                                                             onPress={() => cambiarEstadoTurno(id, 'CANCELADO', 'Turno cancelado.')}
-                                                            className="border border-danger bg-danger/10 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium"
+                                                            className="border border-danger bg-danger/10 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium w-full sm:w-auto"
                                                         >
                                                             Cancelar
                                                         </Button>
@@ -306,21 +331,24 @@ export default function AgendaMedico() {
                                                     <Button
                                                         size="sm"
                                                         onPress={() => setVerHistorialPacienteDni(t.pacienteDni)}
-                                                        className="border border-primary bg-primary/10 hover:bg-primary hover:text-white text-primary transition-all duration-200 shadow-sm font-medium"
+                                                        className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                     >
                                                         Historial
                                                     </Button>
                                                 </div>
                                             </div>
                                         </div>
-                                    </Card>
+                                        </Card>
+                                    </motion.div>
                                 )
                             })}
+                            </AnimatePresence>
                             <Paginacion meta={meta} onChangePage={cargarTurnosLista} />
-                        </div>
+                        </motion.div>
                     )}
-                </div>
-            )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Modal de Reprogramación para el Médico */}
             {reprogramandoTurno && (

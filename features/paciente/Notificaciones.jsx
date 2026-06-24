@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Bell, CheckCheck, CheckCircle2 } from 'lucide-react'
+import { Bell, CheckCheck, CheckCircle2, Circle } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 import api from '@/lib/api'
 import { useAuth } from '@/lib/AuthContext'
 import Spinner from '@/components/Spinner'
@@ -79,32 +80,29 @@ export default function Notificaciones({ onCountChange }) {
         <div className="flex flex-col gap-4">
             
             {/* Barra de Filtros y Acción Masiva */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-content1 p-2.5 border border-divider rounded-xl shadow-sm">
-                <div className="flex gap-2">
-                    <Button
-                        size="sm"
-                        variant={filtro === 'todas' ? 'solid' : 'flat'}
-                        color={filtro === 'todas' ? 'primary' : 'default'}
-                        onPress={() => setFiltro('todas')}
+            <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2 !bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border !border-sky-300 rounded-2xl shadow-sm w-full">
+                <div className="grid grid-cols-3 md:flex gap-2 w-full md:w-auto">
+                    <button
+                        onClick={() => setFiltro('todas')}
+                        className={`w-full font-bold h-8 rounded-xl transition-all duration-300 text-sm flex items-center justify-center ${filtro === 'todas' ? 'bg-white text-sky-900 shadow-sm scale-105' : 'text-sky-700 hover:bg-white/40'}`}
                     >
-                        Todas ({notifs.length})
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant={filtro === 'no-leidas' ? 'solid' : 'flat'}
-                        color={filtro === 'no-leidas' ? 'primary' : 'default'}
-                        onPress={() => setFiltro('no-leidas')}
+                        <span className="hidden sm:inline whitespace-nowrap">Todas ({notifs.length})</span>
+                        <span className="sm:hidden whitespace-nowrap">Todas</span>
+                    </button>
+                    <button
+                        onClick={() => setFiltro('no-leidas')}
+                        className={`w-full font-bold h-8 rounded-xl transition-all duration-300 text-sm flex items-center justify-center ${filtro === 'no-leidas' ? 'bg-white text-sky-900 shadow-sm scale-105' : 'text-sky-700 hover:bg-white/40'}`}
                     >
-                        No leídas ({unreadCount})
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant={filtro === 'leidas' ? 'solid' : 'flat'}
-                        color={filtro === 'leidas' ? 'primary' : 'default'}
-                        onPress={() => setFiltro('leidas')}
+                        <span className="hidden sm:inline whitespace-nowrap">No leídas ({unreadCount})</span>
+                        <span className="sm:hidden whitespace-nowrap">Nuevas</span>
+                    </button>
+                    <button
+                        onClick={() => setFiltro('leidas')}
+                        className={`w-full font-bold h-8 rounded-xl transition-all duration-300 text-sm flex items-center justify-center ${filtro === 'leidas' ? 'bg-white text-sky-900 shadow-sm scale-105' : 'text-sky-700 hover:bg-white/40'}`}
                     >
-                        Leídas ({notifs.length - unreadCount})
-                    </Button>
+                        <span className="hidden sm:inline whitespace-nowrap">Leídas ({notifs.length - unreadCount})</span>
+                        <span className="sm:hidden whitespace-nowrap">Leídas</span>
+                    </button>
                 </div>
                 
                 {unreadCount > 0 && (
@@ -114,54 +112,70 @@ export default function Notificaciones({ onCountChange }) {
                         variant="flat"
                         startContent={<CheckCircle2 size={15} />}
                         onPress={marcarTodasLeidas}
+                        className="w-full md:w-auto mt-2 md:mt-0 font-bold"
                     >
-                        Marcar todas como leídas
+                        <span className="hidden sm:inline">Marcar todas como leídas</span>
+                        <span className="sm:hidden">Marcar leídas</span>
                     </Button>
                 )}
             </div>
 
             {loading && <div className="flex justify-center py-4"><Spinner /></div>}
 
-            {!loading && notifsFiltradas.length === 0 ? (
-                <div className="text-center py-12 text-default-500 text-sm bg-content1 rounded-xl border border-divider">
-                    No hay notificaciones {filtro === 'leidas' ? 'leídas' : filtro === 'no-leidas' ? 'no leídas' : ''}.
-                </div>
-            ) : (
-                <div className="flex flex-col gap-3">
-                    {notifsFiltradas.map((n) => {
-                        const id = n._id || n.id
-                        const fecha = n.fechaCreacion ? new Date(n.fechaCreacion).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+            <div className="flex flex-col gap-3">
+                <AnimatePresence mode="popLayout">
+                    {!loading && notifsFiltradas.length === 0 ? (
+                        <motion.div 
+                            key="empty"
+                            initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.2 }}
+                            className="text-center py-10 bg-content1 rounded-2xl border border-divider"
+                        >
+                            <Bell className="mx-auto text-default-300 mb-3" size={32} />
+                            <p className="text-default-500 text-sm">No hay notificaciones para mostrar.</p>
+                        </motion.div>
+                    ) : (
+                        notifsFiltradas.map((n) => {
+                            const id = n._id || n.id
+                            const fecha = n.fechaCreacion ? new Date(n.fechaCreacion).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
 
-                        return (
-                            <Card key={id} shadow="sm" className={n.leida ? "bg-default-50/50 opacity-70" : "bg-primary-50/30 border-primary-100 border"}>
-                                <div className="flex flex-row items-start justify-between gap-3 py-3.5 px-4">
-                                    <div className="flex items-start gap-3">
-                                        <div className={`mt-0.5 p-1.5 rounded-full ${n.leida ? 'bg-default-200 text-default-500' : 'bg-primary-100 text-primary'}`}>
-                                            <Bell size={16} />
+                            return (
+                                <motion.div 
+                                    key={id}
+                                    layout
+                                    initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.2 }}
+                                    className="w-full"
+                                >
+                                    <Card shadow="sm" className={n.leida ? "bg-default-50/50 opacity-70" : "bg-primary-50/30 border-primary-100 border"}>
+                                        <div className="flex flex-col sm:flex-row items-start justify-between gap-3 py-3.5 px-4 w-full">
+                                            <div className="flex items-start gap-3 w-full">
+                                                <div className={`mt-0.5 p-1.5 rounded-full shrink-0 ${n.leida ? 'bg-default-200 text-default-500' : 'bg-sky-100 text-sky-600'}`}>
+                                                    <Bell size={16} />
+                                                </div>
+                                                <div className="flex flex-col gap-1 flex-1">
+                                                    <p className={`text-sm ${n.leida ? 'text-default-600' : 'text-sky-900 font-bold'}`}>{n.mensaje}</p>
+                                                    {fecha && <p className="text-xs text-default-400 font-medium">{fecha}</p>}
+                                                </div>
+                                            </div>
+                                            {!n.leida && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="flat"
+                                                    color="primary"
+                                                    onPress={() => marcarLeida(id)}
+                                                    startContent={<CheckCheck size={16} />}
+                                                    className="shrink-0 self-end sm:self-auto w-full sm:w-auto bg-sky-50 text-sky-700 font-bold hover:bg-sky-100"
+                                                >
+                                                    Marcar como leída
+                                                </Button>
+                                            )}
                                         </div>
-                                        <div className="flex flex-col gap-1">
-                                            <p className={`text-sm ${n.leida ? 'text-default-600' : 'text-foreground font-medium'}`}>{n.mensaje}</p>
-                                            {fecha && <p className="text-xs text-default-400">{fecha}</p>}
-                                        </div>
-                                    </div>
-                                    {!n.leida && (
-                                        <Button
-                                            size="sm"
-                                            variant="light"
-                                            color="primary"
-                                            onPress={() => marcarLeida(id)}
-                                            startContent={<CheckCheck size={16} />}
-                                            className="shrink-0"
-                                        >
-                                            Marcar como leída
-                                        </Button>
-                                    )}
-                                </div>
-                            </Card>
-                        )
-                    })}
-                </div>
-            )}
+                                    </Card>
+                                </motion.div>
+                            )
+                        })
+                    )}
+                </AnimatePresence>
+            </div>
         </div>
     )
 }

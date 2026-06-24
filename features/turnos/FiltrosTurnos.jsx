@@ -90,8 +90,8 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
     )
 
     return (
-        <form onSubmit={handleSubmit} className="bg-content1 border border-divider rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-foreground mb-4">Buscar turnos disponibles</h2>
+        <form onSubmit={handleSubmit} className="!bg-sky-200/90 backdrop-blur-md border !border-sky-300 rounded-2xl p-4 shadow-sm w-full">
+            <h2 className="text-sm font-bold text-sky-900 mb-4">Buscar turnos disponibles</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
@@ -218,7 +218,7 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
             </div>
 
             <div className="flex items-center gap-3 mt-5">
-                <Button type="submit" color="primary" isDisabled={loading} className="flex items-center gap-2">
+                <Button type="submit" isDisabled={loading} className="flex items-center gap-2 border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 shadow-sm font-bold">
                     {!loading && <Search size={16} />}
                     {loading ? "Buscando..." : "Buscar"}
                 </Button>

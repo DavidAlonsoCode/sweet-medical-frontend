@@ -138,17 +138,18 @@ export default function MisTurnos() {
         <div className="flex flex-col gap-4">
             
             {/* Controladores de Vista */}
-            <div className="flex justify-between items-center bg-content1 p-2.5 border border-divider rounded-xl shadow-sm mb-2">
-                <span className="text-sm text-default-500 font-medium ml-1">
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center !bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border !border-sky-300 rounded-2xl shadow-sm mb-2 w-full gap-2">
+                <span className="text-sm font-bold text-sky-900 ml-1 text-center sm:text-left">
                     Visualización de Turnos
                 </span>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
                     <Button
                         size="sm"
                         variant={vista === 'lista' ? 'solid' : 'flat'}
                         color={vista === 'lista' ? 'primary' : 'default'}
                         onPress={() => setVista('lista')}
                         startContent={<List size={14} />}
+                        className="w-full font-medium"
                     >
                         Lista
                     </Button>
@@ -158,6 +159,7 @@ export default function MisTurnos() {
                         color={vista === 'calendario' ? 'primary' : 'default'}
                         onPress={() => setVista('calendario')}
                         startContent={<CalendarDays size={14} />}
+                        className="w-full font-medium"
                     >
                         Calendario
                     </Button>
@@ -229,17 +231,19 @@ export default function MisTurnos() {
                                         )}
                                     </div>
 
-                                    <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-divider">
-                                        <Chip size="sm" color={estadoColor[t.estado] || 'default'} variant="flat" className="capitalize font-semibold">
-                                            {t.estado.toLowerCase()}
-                                        </Chip>
+                                    <div className="flex flex-col items-stretch sm:items-end justify-center gap-3 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-divider w-full sm:w-auto">
+                                        <div className="self-start sm:self-end">
+                                            <Chip size="sm" color={estadoColor[t.estado] || 'default'} variant="flat" className="capitalize font-semibold">
+                                                {t.estado.toLowerCase()}
+                                            </Chip>
+                                        </div>
                                         
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-col sm:flex-row gap-2 w-full">
                                             {puedeReprogramar && (
                                                 <Button
                                                     size="sm"
                                                     onPress={() => setReprogramandoTurno(t)}
-                                                    className="border border-default-300 hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 shadow-sm font-medium"
+                                                    className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                 >
                                                     Reprogramar
                                                 </Button>
@@ -249,7 +253,7 @@ export default function MisTurnos() {
                                                     size="sm"
                                                     isLoading={cancelando === id}
                                                     onPress={() => handleCancelar(id)}
-                                                    className="border border-danger bg-danger/5 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium"
+                                                    className="border border-danger bg-danger/5 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium w-full sm:w-auto"
                                                 >
                                                     Cancelar
                                                 </Button>

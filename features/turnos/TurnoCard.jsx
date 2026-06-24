@@ -8,7 +8,7 @@ const coberturaBadge = {
     SIN_COBERTURA: 'default',
 }
 
-export default function TurnoCard({ turno, onReservar }) {
+export default function TurnoCard({ turno, enCarrito, onToggleCarrito }) {
     const badgeColor = coberturaBadge[turno.nivelCobertura] || 'default'
 
     // Evitamos errores si el backend no manda el nivel de cobertura
@@ -17,37 +17,42 @@ export default function TurnoCard({ turno, onReservar }) {
         : '-'
 
     return (
-        <Card className="hover:shadow-md transition-shadow">
-            <div className="flex gap-3 justify-between items-start p-4 pb-2">
+        <Card className={`hover:shadow-lg transition-all duration-300 border ${enCarrito ? 'border-emerald-400 bg-emerald-50/10' : 'border-sky-100 hover:border-sky-300'}`}>
+            <div className="flex gap-3 justify-between items-start p-4 pb-3 border-b border-sky-50">
                 <div className="flex gap-3 items-center">
-                    <div className="flex justify-center items-center w-10 h-10 rounded-full bg-primary/10 shrink-0">
-                        <User size={20} className="text-primary" />
+                    <div className="flex justify-center items-center w-11 h-11 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 shadow-sm shrink-0">
+                        <User size={22} className="text-white" />
                     </div>
                     <div className="flex flex-col">
-                        <p className="text-sm font-semibold leading-none">{turno.medico}</p>
-                        <p className="text-xs text-default-500 mt-1">{turno.especialidad}</p>
+                        <p className="text-base font-bold text-sky-900 leading-none">{turno.medico}</p>
+                        <p className="text-xs font-medium text-sky-600 mt-1">{turno.especialidad}</p>
                     </div>
                 </div>
-                <Chip size="sm" color={badgeColor} variant="flat" className="capitalize shrink-0">
+                <Chip size="sm" color={badgeColor} variant="flat" className="capitalize shrink-0 font-bold border">
                     {coberturaTexto}
                 </Chip>
             </div>
 
-            <div className="py-2 px-4 flex-1">
-                <div className="grid grid-cols-2 gap-3 text-xs text-default-500">
-                    <div className="flex items-center gap-1.5"><Calendar size={14} /><span>{turno.fecha}</span></div>
-                    <div className="flex items-center gap-1.5"><Clock size={14} /><span>{turno.hora} hs</span></div>
-                    <div className="flex items-center gap-1.5"><MapPin size={14} /><span className="truncate">{turno.sede}</span></div>
-                    <div className="flex items-center gap-1.5"><DollarSign size={14} />
+            <div className="py-3 px-4 flex-1 bg-slate-50/50">
+                <div className="grid grid-cols-2 gap-3 text-xs text-slate-600">
+                    <div className="flex items-center gap-1.5 font-medium"><Calendar size={14} className="text-sky-500" /><span>{turno.fecha}</span></div>
+                    <div className="flex items-center gap-1.5 font-medium"><Clock size={14} className="text-sky-500" /><span>{turno.hora} hs</span></div>
+                    <div className="flex items-center gap-1.5 font-medium"><MapPin size={14} className="text-sky-500" /><span className="truncate">{turno.sede}</span></div>
+                    <div className="flex items-center gap-1.5 font-medium"><DollarSign size={14} className="text-sky-500" />
                         <span>{turno.costoEstimado != null ? `$${Number(turno.costoEstimado).toLocaleString('es-AR')}` : '-'}</span>
                     </div>
                 </div>
             </div>
 
-            {onReservar && (
-                <div className="p-4 pt-2">
-                    <Button color="primary" fullWidth size="sm" onPress={() => onReservar(turno)}>
-                        Reservar turno
+            {onToggleCarrito && (
+                <div className="p-4 pt-3 bg-white rounded-b-medium">
+                    <Button 
+                        fullWidth 
+                        size="sm" 
+                        className={`font-bold border shadow-sm ${enCarrito ? 'border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : '!border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900'}`} 
+                        onPress={() => onToggleCarrito(turno)}
+                    >
+                        {enCarrito ? 'Quitar del carrito' : 'Añadir al carrito'}
                     </Button>
                 </div>
             )}
