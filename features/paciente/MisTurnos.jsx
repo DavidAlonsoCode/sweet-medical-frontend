@@ -9,6 +9,7 @@ import Paginacion from '@/features/turnos/Paginacion'
 import { Card, Button, Chip } from "@heroui/react"
 import CalendarioTurnos from '@/features/turnos/CalendarioTurnos'
 import ModalReprogramarTurno from '@/features/turnos/ModalReprogramarTurno'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const estadoColor = {
     RESERVADO: 'primary',
@@ -179,22 +180,28 @@ export default function MisTurnos() {
                 </div>
             )}
 
+            <AnimatePresence mode="wait">
             {loading ? (
-                <div className="flex justify-center py-12"><Spinner size="lg" /></div>
+                <motion.div key="loading" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex justify-center py-12">
+                    <Spinner size="lg" />
+                </motion.div>
             ) : vista === 'calendario' ? (
-                <CalendarioTurnos 
-                    turnos={turnos} 
-                    rol="PACIENTE" 
-                    currentMonth={currentMonth}
-                    onMonthChange={setCurrentMonth}
-                    onRefresh={refreshData}
-                />
+                <motion.div key="calendario" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                    <CalendarioTurnos 
+                        turnos={turnos} 
+                        rol="PACIENTE" 
+                        currentMonth={currentMonth}
+                        onMonthChange={setCurrentMonth}
+                        onRefresh={refreshData}
+                    />
+                </motion.div>
             ) : turnos.length === 0 ? (
-                <div className="text-center py-12 text-default-500 text-sm bg-content1 rounded-xl border border-divider">
+                <motion.div key="empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="text-center py-12 text-default-500 text-sm bg-content1 rounded-xl border border-divider">
                     No tenés turnos registrados.
-                </div>
+                </motion.div>
             ) : (
-                <div className="flex flex-col gap-3">
+                <motion.div key="lista" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-3">
+                    <AnimatePresence>
                     {turnos.map((t) => {
                         const id = t._id || t.id
                         const fechaHora = t.fechaHora ? new Date(t.fechaHora) : null
@@ -203,9 +210,10 @@ export default function MisTurnos() {
                         const puedeReprogramar = esFuturo && (t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO')
 
                         return (
-                            <Card key={id} className="w-full">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3.5 px-5">
-                                    <div className="flex flex-col gap-1.5 text-sm">
+                            <motion.div key={id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.2 }}>
+                                <Card className="w-full">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3.5 px-5">
+                                        <div className="flex flex-col gap-1.5 text-sm">
                                         <div className="flex items-center gap-2 font-semibold text-foreground">
                                             <User size={16} className="text-primary" />
                                             Dr. {medicosMap[t.medicoMatricula] || t.medicoMatricula}
@@ -262,11 +270,14 @@ export default function MisTurnos() {
                                     </div>
                                 </div>
                             </Card>
-                        )
+                        </motion.div>
+                    )
                     })}
+                    </AnimatePresence>
                     <Paginacion meta={meta} onChangePage={cargarTurnosLista} />
-                </div>
+                </motion.div>
             )}
+            </AnimatePresence>
 
             {/* Modal de Reprogramación */}
             {reprogramandoTurno && (
