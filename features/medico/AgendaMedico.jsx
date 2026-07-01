@@ -133,29 +133,12 @@ export default function AgendaMedico() {
         setSuccessMsg('')
         setError('')
         try {
-            const fechaObj = new Date(turno.fechaHora);
-            const dia = String(fechaObj.getUTCDate()).padStart(2, '0');
-            const mes = String(fechaObj.getUTCMonth() + 1).padStart(2, '0');
-            const anio = fechaObj.getUTCFullYear();
-            const horas = String(fechaObj.getUTCHours()).padStart(2, '0');
-            const minutos = String(fechaObj.getUTCMinutes()).padStart(2, '0');
-
-            const payload = {
-                pacienteDni: turno.pacienteDni,
-                medicoMatricula: turno.medicoMatricula,
-                sede: turno.sede?._id || turno.sede?.id || turno.sede,
-                fecha: `${dia}-${mes}-${anio}`,
-                hora: `${horas}:${minutos}`,
-                estado: nuevoEstado
-            };
-
-            if (turno.especialidad) {
-                payload.especialidad = turno.especialidad?._id || turno.especialidad?.id || turno.especialidad;
-            } else if (turno.practica) {
-                payload.practica = turno.practica?._id || turno.practica?.id || turno.practica;
+            if (nuevoEstado === 'CANCELADO') {
+                await api.delete(`/turnos/${id}`)
+            } else {
+                await api.patch(`/turnos/${id}`, { estado: nuevoEstado })
             }
-
-            await api.patch(`/turnos/${id}`, payload)
+            
             setSuccessMsg(mensajeExito)
             refreshData()
         } catch (err) {
