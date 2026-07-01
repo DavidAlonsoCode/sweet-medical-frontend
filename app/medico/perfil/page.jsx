@@ -534,9 +534,9 @@ export default function MedicoPerfilPage() {
                     color="primary"
                     variant="light"
                     classNames={{
-                        tabList: "gap-2 w-full !bg-sky-200/90 backdrop-blur-md py-2 px-2 rounded-2xl flex-wrap sm:flex-nowrap border !border-sky-300 shadow-sm overflow-x-auto",
+                        tabList: "grid grid-cols-2 sm:flex sm:flex-nowrap gap-2 w-full !bg-sky-200/90 backdrop-blur-md py-2 px-2 rounded-2xl border !border-sky-300 shadow-sm",
                         cursor: "bg-white shadow-sm rounded-xl border border-sky-300",
-                        tab: "h-12 !text-sky-900 data-[selected=true]:!text-sky-900 font-bold px-4 max-w-fit sm:w-auto",
+                        tab: "h-12 !text-sky-900 data-[selected=true]:!text-sky-900 font-bold px-2 sm:px-4 w-full sm:w-auto",
                         panel: "pt-6 w-full",
                     }}
                 >

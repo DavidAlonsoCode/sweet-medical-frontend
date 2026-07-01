@@ -51,15 +51,15 @@ export default function Navbar({ notifCount = 0 }) {
 
 
 
-                    {/* Botón de Logout nativo de Hero UI */}
+                    {/* Botón de Logout */}
                     <Button
                         size="sm"
                         variant="flat"
                         color="danger"
                         onPress={handleLogout}
-                        startContent={<LogOut size={16} />}
-                        className="min-w-0 px-3 font-semibold bg-red-50 text-red-600 hover:bg-red-100"
+                        className="min-w-0 px-2 sm:px-3 font-semibold bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center"
                     >
+                        <LogOut size={18} className="shrink-0" />
                         <span className="hidden sm:inline">Salir</span>
                     </Button>
                 </div>
