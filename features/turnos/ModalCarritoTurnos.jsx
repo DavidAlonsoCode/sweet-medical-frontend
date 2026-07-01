@@ -95,6 +95,7 @@ export default function ModalCarritoTurnos({ turnos, onClose, onSuccess, onRemov
                                     size="sm"
                                     color="danger"
                                     variant="flat"
+                                    aria-label="Eliminar turno del carrito"
                                     onPress={() => onRemove(turno)}
                                     disabled={loading || processing}
                                 >

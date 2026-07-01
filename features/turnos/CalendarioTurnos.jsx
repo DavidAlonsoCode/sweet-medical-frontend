@@ -224,12 +224,14 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
                             <div className="flex items-center border border-default-200 rounded-lg overflow-hidden">
                                 <button 
                                     onClick={handlePrevMonth}
+                                    aria-label="Mes anterior"
                                     className="p-1.5 hover:bg-default-100 transition-colors text-default-600"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
                                 <button 
                                     onClick={handleNextMonth}
+                                    aria-label="Mes siguiente"
                                     className="p-1.5 hover:bg-default-100 transition-colors text-default-600 border-l border-default-200"
                                 >
                                     <ChevronRight size={16} />

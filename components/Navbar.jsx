@@ -57,6 +57,7 @@ export default function Navbar({ notifCount = 0 }) {
                         variant="flat"
                         color="danger"
                         onPress={handleLogout}
+                        aria-label="Cerrar sesión"
                         className="min-w-0 px-2 sm:px-3 font-semibold bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center"
                     >
                         <LogOut size={18} className="shrink-0" />

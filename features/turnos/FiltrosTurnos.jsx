@@ -73,6 +73,7 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
     const ClearButton = ({ onClear }) => (
         <div
             role="button"
+            aria-label="Borrar selección"
             className="p-1 -mr-1 rounded-full text-default-400 hover:text-default-700 hover:bg-default-200 transition-all cursor-pointer z-10"
             // Atrapamos el evento onPointerDown antes de que HeroUI abra el desplegable
             onPointerDown={(e) => {

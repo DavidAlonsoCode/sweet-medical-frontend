@@ -139,6 +139,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
                     </div>
                     <button 
                         onClick={onClose}
+                        aria-label="Cerrar modal"
                         className="text-default-400 hover:text-default-600 dark:hover:text-default-200 transition-colors p-1 rounded-full hover:bg-default-100"
                     >
                         &times;
