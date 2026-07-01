@@ -49,17 +49,31 @@ export default function MisTurnos() {
             .catch(err => console.error("Error loading doctors map in MisTurnos:", err))
     }, [])
 
-    // Cargar turnos en vista lista (Paginados, excluyendo cancelados por defecto)
+    // Cargar turnos en vista lista (Paginados localmente para orden global, excluyendo cancelados por defecto)
     const cargarTurnosLista = useCallback(async (p = 1) => {
         if (!user?.identificador) return
         setLoading(true)
         setError('')
         try {
             const { data } = await api.get(`/turnos`, {
-                params: { pacienteDni: user.identificador, page: p, limit: 6 },
+                params: { pacienteDni: user.identificador, limit: 1000 },
             })
-            setTurnos(data.data || data)
-            setMeta(data.meta || null)
+            
+            let allTurnos = data.data || data || []
+            allTurnos.sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora))
+            
+            const limit = 6
+            const totalItems = allTurnos.length
+            const totalPages = Math.ceil(totalItems / limit) || 1
+            const paginatedTurnos = allTurnos.slice((p - 1) * limit, p * limit)
+            
+            setTurnos(paginatedTurnos)
+            setMeta({
+                currentPage: p,
+                totalPages,
+                totalItems,
+                itemsPerPage: limit
+            })
             setPage(p)
         } catch (err) {
             setError(err.response?.data?.error || 'Error al cargar los turnos.')
@@ -202,7 +216,7 @@ export default function MisTurnos() {
             ) : (
                 <motion.div key="lista" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-3">
                     <AnimatePresence>
-                    {[...turnos].sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora)).map((t) => {
+                    {turnos.map((t) => {
                         const id = t._id || t.id
                         const fechaHora = t.fechaHora ? new Date(t.fechaHora) : null
                         const esFuturo = fechaHora && fechaHora > new Date()

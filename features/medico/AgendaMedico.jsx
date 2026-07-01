@@ -54,17 +54,31 @@ export default function AgendaMedico() {
         })
     }, [turnos])
 
-    // Cargar turnos en vista lista (Paginados y filtrados por estado)
+    // Cargar turnos en vista lista (Paginados localmente y filtrados por estado)
     const cargarTurnosLista = useCallback(async (p = 1) => {
         if (!user?.identificador) return
         setLoading(true)
         setError('')
         try {
-            const params = { page: p, limit: 8, medicoMatricula: user.identificador }
+            const params = { limit: 1000, medicoMatricula: user.identificador }
             if (filtroEstado) params.estado = filtroEstado
             const { data } = await api.get('/turnos', { params })
-            setTurnos(data.data || data)
-            setMeta(data.meta || null)
+            
+            let allTurnos = data.data || data || []
+            allTurnos.sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora))
+            
+            const limit = 8
+            const totalItems = allTurnos.length
+            const totalPages = Math.ceil(totalItems / limit) || 1
+            const paginatedTurnos = allTurnos.slice((p - 1) * limit, p * limit)
+            
+            setTurnos(paginatedTurnos)
+            setMeta({
+                currentPage: p,
+                totalPages,
+                totalItems,
+                itemsPerPage: limit
+            })
             setPage(p)
         } catch (err) {
             setError(err.response?.data?.error || 'Error al cargar la agenda.')
@@ -236,7 +250,7 @@ export default function AgendaMedico() {
                     ) : (
                         <motion.div layout className="flex flex-col gap-3">
                             <AnimatePresence>
-                            {[...turnos].sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora)).map((t) => {
+                            {turnos.map((t) => {
                                 const id = t._id || t.id
                                 const fechaHora = t.fechaHora ? new Date(t.fechaHora) : null
                                 const esFuturo = fechaHora && fechaHora > new Date()
