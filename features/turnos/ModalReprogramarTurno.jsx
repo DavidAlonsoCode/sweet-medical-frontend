@@ -100,6 +100,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
 
         try {
             await api.patch(`/turnos/${turnoId}`, {
+                ...turno,
                 fecha: fechaBackend,
                 hora: horaBackend,
                 rol: rol

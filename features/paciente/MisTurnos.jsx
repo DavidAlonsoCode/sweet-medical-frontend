@@ -168,15 +168,15 @@ export default function MisTurnos() {
             </div>
 
             {successMsg && (
-                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
-                    <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{successMsg}</span>
+                <div className="flex items-center gap-2.5 bg-emerald-100 border border-emerald-300 p-3.5 rounded-xl shadow-sm animate-fade-in mb-2">
+                    <CheckCircle size={18} className="shrink-0 text-emerald-700" />
+                    <span className="text-black font-semibold text-sm">{successMsg}</span>
                 </div>
             )}
             {error && (
-                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
-                    <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
-                    <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{error}</span>
+                <div className="flex items-center gap-2.5 bg-red-100 border border-red-300 p-3.5 rounded-xl shadow-sm animate-fade-in mb-2">
+                    <AlertCircle size={18} className="shrink-0 text-red-700" />
+                    <span className="text-black font-semibold text-sm">{error}</span>
                 </div>
             )}
 

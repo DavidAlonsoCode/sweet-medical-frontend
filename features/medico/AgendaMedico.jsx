@@ -113,12 +113,13 @@ export default function AgendaMedico() {
         }
     }, [vista, currentMonth, filtroEstado, cargarTurnosLista, cargarTurnosCalendario])
 
-    const cambiarEstadoTurno = async (id, nuevoEstado, mensajeExito) => {
+    const cambiarEstadoTurno = async (turno, nuevoEstado, mensajeExito) => {
+        const id = turno._id || turno.id
         setAccionando(id)
         setSuccessMsg('')
         setError('')
         try {
-            await api.patch(`/turnos/${id}`, { estado: nuevoEstado })
+            await api.patch(`/turnos/${id}`, { ...turno, estado: nuevoEstado })
             setSuccessMsg(mensajeExito)
             refreshData()
         } catch (err) {
@@ -169,15 +170,15 @@ export default function AgendaMedico() {
             </div>
 
             {successMsg && (
-                <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl animate-fade-in">
-                    <CheckCircle size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-sm">{successMsg}</span>
+                <div className="flex items-center gap-2.5 bg-emerald-100 border border-emerald-300 p-3.5 rounded-xl shadow-sm animate-fade-in mb-2">
+                    <CheckCircle size={18} className="shrink-0 text-emerald-700" />
+                    <span className="text-black font-semibold text-sm">{successMsg}</span>
                 </div>
             )}
             {error && (
-                <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl animate-fade-in">
-                    <AlertCircle size={18} className="shrink-0 text-red-600 dark:text-red-400" />
-                    <span className="text-red-700 dark:text-red-300 font-semibold text-sm">{error}</span>
+                <div className="flex items-center gap-2.5 bg-red-100 border border-red-300 p-3.5 rounded-xl shadow-sm animate-fade-in mb-2">
+                    <AlertCircle size={18} className="shrink-0 text-red-700" />
+                    <span className="text-black font-semibold text-sm">{error}</span>
                 </div>
             )}
 
@@ -293,7 +294,7 @@ export default function AgendaMedico() {
                                                         <Button 
                                                             size="sm" 
                                                             isLoading={accionando === id} 
-                                                            onPress={() => cambiarEstadoTurno(id, 'CONFIRMADO', 'Turno confirmado.')}
+                                                            onPress={() => cambiarEstadoTurno(t, 'CONFIRMADO', 'Turno confirmado.')}
                                                             className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                         >
                                                             Confirmar
@@ -303,7 +304,7 @@ export default function AgendaMedico() {
                                                         <Button 
                                                             size="sm" 
                                                             isLoading={accionando === id} 
-                                                            onPress={() => cambiarEstadoTurno(id, 'REALIZADO', 'Turno marcado como realizado.')}
+                                                            onPress={() => cambiarEstadoTurno(t, 'REALIZADO', 'Turno marcado como realizado.')}
                                                             className="border !border-sky-300 !bg-sky-200/90 hover:!bg-sky-300 !text-sky-900 transition-all duration-200 shadow-sm font-bold w-full sm:w-auto"
                                                         >
                                                             Realizado
@@ -322,7 +323,7 @@ export default function AgendaMedico() {
                                                         <Button
                                                             size="sm"
                                                             isLoading={accionando === id}
-                                                            onPress={() => cambiarEstadoTurno(id, 'CANCELADO', 'Turno cancelado.')}
+                                                            onPress={() => cambiarEstadoTurno(t, 'CANCELADO', 'Turno cancelado.')}
                                                             className="border border-danger bg-danger/10 hover:bg-danger hover:text-white text-danger transition-all duration-200 shadow-sm font-medium w-full sm:w-auto"
                                                         >
                                                             Cancelar
