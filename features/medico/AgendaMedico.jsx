@@ -134,11 +134,11 @@ export default function AgendaMedico() {
         setError('')
         try {
             const fechaObj = new Date(turno.fechaHora);
-            const dia = String(fechaObj.getDate()).padStart(2, '0');
-            const mes = String(fechaObj.getMonth() + 1).padStart(2, '0');
-            const anio = fechaObj.getFullYear();
-            const horas = String(fechaObj.getHours()).padStart(2, '0');
-            const minutos = String(fechaObj.getMinutes()).padStart(2, '0');
+            const dia = String(fechaObj.getUTCDate()).padStart(2, '0');
+            const mes = String(fechaObj.getUTCMonth() + 1).padStart(2, '0');
+            const anio = fechaObj.getUTCFullYear();
+            const horas = String(fechaObj.getUTCHours()).padStart(2, '0');
+            const minutos = String(fechaObj.getUTCMinutes()).padStart(2, '0');
 
             const payload = {
                 pacienteDni: turno.pacienteDni,
