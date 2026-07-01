@@ -7,14 +7,16 @@ import { useAuth } from '@/lib/AuthContext'
 import api from '@/lib/api'
 import Spinner from '@/components/Spinner'
 import Navbar from '@/components/Navbar'
-import { Card, Button, Avatar, Select, Label, ListBox, TextField, Input, Tabs, TabList, Tab, TabPanel, Chip } from '@heroui/react'
-import { motion } from 'framer-motion'
+import { Card, Button, Avatar, Select, Label, ListBox, TextField, Input, Chip } from '@heroui/react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 
 export default function MedicoPerfilPage() {
     const { user, updateUser, loading: authLoading } = useAuth()
     const router = useRouter()
+
+    const [activeTab, setActiveTab] = useState('perfil')
 
     const [medico, setMedico] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -529,48 +531,55 @@ export default function MedicoPerfilPage() {
                 </Card>
 
                 {/* Navegación por pestañas */}
-                <Tabs
-                    aria-label="Panel de Configuración Médica"
-                    color="primary"
-                    variant="light"
-                    classNames={{
-                        tabList: "grid grid-cols-2 sm:flex sm:flex-nowrap gap-2 w-full !bg-sky-200/90 backdrop-blur-md py-2 px-2 rounded-2xl border !border-sky-300 shadow-sm",
-                        cursor: "bg-white shadow-sm rounded-xl border border-sky-300",
-                        tab: "h-12 !text-sky-900 data-[selected=true]:!text-sky-900 font-bold px-2 sm:px-4 w-full sm:w-auto",
-                        panel: "pt-6 w-full",
-                    }}
-                >
-                    <TabList>
-                        <Tab id="perfil">
-                            <div className="flex items-center gap-2">
-                                <User size={16} />
-                                <span>Datos Personales</span>
-                            </div>
-                        </Tab>
-                        <Tab id="servicios">
-                            <div className="flex items-center gap-2">
-                                <Briefcase size={16} />
-                                <span>Mis Servicios</span>
-                            </div>
-                        </Tab>
-                        <Tab id="disponibilidad">
-                            <div className="flex items-center gap-2">
-                                <CalendarDays size={16} />
-                                <span>Disponibilidad Horaria</span>
-                            </div>
-                        </Tab>
-                        <Tab id="consultar">
-                            <div className="flex items-center gap-2">
-                                <Clock size={16} />
-                                <span>Consultar Agenda Slots</span>
-                            </div>
-                        </Tab>
-                    </TabList>
+                <div className="grid grid-cols-2 sm:flex sm:flex-nowrap gap-2 w-full !bg-sky-200/90 backdrop-blur-md py-2 px-2 rounded-2xl border !border-sky-300 shadow-sm mt-4">
+                    <Button
+                        size="md"
+                        variant={activeTab === 'perfil' ? 'solid' : 'light'}
+                        color={activeTab === 'perfil' ? 'primary' : 'default'}
+                        onPress={() => setActiveTab('perfil')}
+                        startContent={<User size={16} />}
+                        className={`w-full font-bold ${activeTab === 'perfil' ? 'bg-white text-sky-900 shadow-sm border border-sky-300' : 'text-sky-900/70'}`}
+                    >
+                        Datos Personales
+                    </Button>
+                    <Button
+                        size="md"
+                        variant={activeTab === 'servicios' ? 'solid' : 'light'}
+                        color={activeTab === 'servicios' ? 'primary' : 'default'}
+                        onPress={() => setActiveTab('servicios')}
+                        startContent={<Briefcase size={16} />}
+                        className={`w-full font-bold ${activeTab === 'servicios' ? 'bg-white text-sky-900 shadow-sm border border-sky-300' : 'text-sky-900/70'}`}
+                    >
+                        Mis Servicios
+                    </Button>
+                    <Button
+                        size="md"
+                        variant={activeTab === 'disponibilidad' ? 'solid' : 'light'}
+                        color={activeTab === 'disponibilidad' ? 'primary' : 'default'}
+                        onPress={() => setActiveTab('disponibilidad')}
+                        startContent={<CalendarDays size={16} />}
+                        className={`w-full font-bold ${activeTab === 'disponibilidad' ? 'bg-white text-sky-900 shadow-sm border border-sky-300' : 'text-sky-900/70'}`}
+                    >
+                        Disponibilidad Horaria
+                    </Button>
+                    <Button
+                        size="md"
+                        variant={activeTab === 'consultar' ? 'solid' : 'light'}
+                        color={activeTab === 'consultar' ? 'primary' : 'default'}
+                        onPress={() => setActiveTab('consultar')}
+                        startContent={<Clock size={16} />}
+                        className={`w-full font-bold ${activeTab === 'consultar' ? 'bg-white text-sky-900 shadow-sm border border-sky-300' : 'text-sky-900/70'}`}
+                    >
+                        Consultar Agenda Slots
+                    </Button>
+                </div>
 
-                    {/* Contenido Pestaña Perfil */}
-                    <TabPanel id="perfil" className="w-full">
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                            <Card className="w-full mt-4 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
+                <div className="w-full mt-4">
+                    <AnimatePresence mode="wait">
+                        {/* Contenido Pestaña Perfil */}
+                        {activeTab === 'perfil' && (
+                            <motion.div key="perfil" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                                <Card className="w-full mt-4 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
                                 <form onSubmit={handleUpdateProfile} className="p-6 flex flex-col gap-5">
                                     <h2 className="text-sm font-semibold text-foreground border-b border-divider pb-2">Editar Datos Básicos</h2>
 
@@ -621,12 +630,12 @@ export default function MedicoPerfilPage() {
                                 </form>
                             </Card>
                         </motion.div>
-                    </TabPanel>
+                        )}
 
-                    {/* Contenido Pestaña Servicios (ABM) */}
-                    <TabPanel id="servicios" className="w-full">
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4 w-full">
+                        {/* Contenido Pestaña Servicios (ABM) */}
+                        {activeTab === 'servicios' && (
+                            <motion.div key="servicios" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4 w-full">
                                 {/* Agregar Servicio */}
                                 <Card className="lg:col-span-1 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm h-fit">
                                     <form onSubmit={handleAddService} className="p-5 flex flex-col gap-4">
@@ -852,12 +861,12 @@ export default function MedicoPerfilPage() {
                                 </Card>
                             </div>
                         </motion.div>
-                    </TabPanel>
+                        )}
 
-                    {/* Contenido Pestaña Disponibilidad */}
-                    <TabPanel id="disponibilidad" className="w-full">
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4 w-full">
+                        {/* Contenido Pestaña Disponibilidad */}
+                        {activeTab === 'disponibilidad' && (
+                            <motion.div key="disponibilidad" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4 w-full">
                                 {/* Formulario Agregar Disponibilidad */}
                                 <Card className="lg:col-span-1 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm h-fit">
                                     <form onSubmit={handleAddDisponibilidad} className="p-5 flex flex-col gap-4">
@@ -1065,12 +1074,12 @@ export default function MedicoPerfilPage() {
                                 </Card>
                             </div>
                         </motion.div>
-                    </TabPanel>
+                        )}
 
-                    {/* Contenido Pestaña Consultar Agenda Slots */}
-                    <TabPanel id="consultar" className="w-full">
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                            <Card className="w-full mt-4 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
+                        {/* Contenido Pestaña Consultar Agenda Slots */}
+                        {activeTab === 'consultar' && (
+                            <motion.div key="consultar" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                                <Card className="w-full mt-4 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
                                 <div className="p-6 flex flex-col gap-5">
                                     <h2 className="text-sm font-semibold text-foreground border-b border-divider pb-2 flex items-center gap-1.5">
                                         <Calendar size={16} className="text-primary" />
@@ -1180,8 +1189,9 @@ export default function MedicoPerfilPage() {
                                 </div>
                             </Card>
                         </motion.div>
-                    </TabPanel>
-                </Tabs>
+                        )}
+                    </AnimatePresence>
+                </div>
             </main>
         </motion.div>
     )

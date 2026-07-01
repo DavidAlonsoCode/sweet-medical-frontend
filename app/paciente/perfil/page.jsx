@@ -208,8 +208,21 @@ export default function PacientePerfilPage() {
                     </div>
                 </Card>
 
+                {/* Navegación por pestañas (Estética para consistencia) */}
+                <div className="flex gap-2 w-full !bg-sky-200/90 backdrop-blur-md py-2 px-2 rounded-2xl border !border-sky-300 shadow-sm mt-4">
+                    <Button
+                        size="md"
+                        variant="solid"
+                        color="primary"
+                        startContent={<User size={16} />}
+                        className="w-full sm:w-auto font-bold bg-white text-sky-900 shadow-sm border border-sky-300"
+                    >
+                        Datos Personales
+                    </Button>
+                </div>
+
                 {/* Formulario de Modificación */}
-                <Card className="w-full border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
+                <Card className="w-full mt-4 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
                     <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
                         <h2 className="text-base font-semibold text-foreground border-b border-divider pb-2">Editar Información Personal</h2>
 
