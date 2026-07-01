@@ -215,7 +215,7 @@ export default function PacientePerfilPage() {
                         variant="solid"
                         color="primary"
                         startContent={<User size={16} />}
-                        className="w-full sm:w-auto font-bold bg-white text-sky-900 shadow-sm border border-sky-300"
+                        className="w-full font-bold bg-white text-sky-900 shadow-sm border border-sky-300"
                     >
                         Datos Personales
                     </Button>
