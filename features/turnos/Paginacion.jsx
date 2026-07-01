@@ -1,6 +1,7 @@
 'use client'
 
-import { Pagination } from "@heroui/react"
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Pagination, Button } from "@heroui/react"
 
 export default function Paginacion({ meta, onChangePage }) {
     if (!meta || meta.totalPages <= 1) return null
@@ -18,14 +19,37 @@ export default function Paginacion({ meta, onChangePage }) {
             </p>
 
             <div className="flex items-center gap-2">
+                {/* Botón personalizado: Anterior */}
+                <Button
+                    size="sm"
+                    variant="flat"
+                    isIconOnly
+                    isDisabled={currentPage === 1}
+                    onPress={() => onChangePage(currentPage - 1)}
+                    aria-label="Página anterior"
+                >
+                    <ChevronLeft size={16} />
+                </Button>
+
                 <Pagination
-                    showControls
                     color="primary"
                     size="sm"
                     total={totalPages}
                     page={currentPage}
                     onChange={onChangePage}
                 />
+
+                {/* Botón personalizado: Siguiente */}
+                <Button
+                    size="sm"
+                    variant="flat"
+                    isIconOnly
+                    isDisabled={currentPage === totalPages}
+                    onPress={() => onChangePage(currentPage + 1)}
+                    aria-label="Página siguiente"
+                >
+                    <ChevronRight size={16} />
+                </Button>
             </div>
         </div>
     )
