@@ -97,14 +97,23 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
 
         const horaBackend = convertirHora24(selectedSlot.hora)
         const turnoId = turno._id || turno.id
+        const payload = {
+            pacienteDni: turno.pacienteDni,
+            medicoMatricula: turno.medicoMatricula,
+            sede: turno.sede?._id || turno.sede?.id || turno.sede,
+            fecha: fechaBackend,
+            hora: horaBackend,
+            rol: rol
+        };
+
+        if (turno.especialidad) {
+            payload.especialidad = turno.especialidad?._id || turno.especialidad?.id || turno.especialidad;
+        } else if (turno.practica) {
+            payload.practica = turno.practica?._id || turno.practica?.id || turno.practica;
+        }
 
         try {
-            await api.patch(`/turnos/${turnoId}`, {
-                ...turno,
-                fecha: fechaBackend,
-                hora: horaBackend,
-                rol: rol
-            })
+            await api.patch(`/turnos/${turnoId}`, payload)
             onSuccess()
             onClose()
         } catch (err) {
