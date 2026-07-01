@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Bell, CheckCheck, CheckCircle2, Circle } from 'lucide-react'
+import { Bell, CheckCheck, CheckCircle2, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import api from '@/lib/api'
 import { useAuth } from '@/lib/AuthContext'
@@ -13,27 +13,42 @@ export default function Notificaciones({ onCountChange }) {
     const [notifs, setNotifs] = useState([])
     const [loading, setLoading] = useState(true)
     const [filtro, setFiltro] = useState('todas') // 'todas' | 'no-leidas' | 'leidas'
+    const [latestNotif, setLatestNotif] = useState(null)
 
-    const cargar = async () => {
+    const cargar = async (isPolling = false) => {
         if (!user?.identificador) return
-        setLoading(true)
+        if (!isPolling) setLoading(true)
         try {
             const { data } = await api.get('/notificaciones', {
                 params: { destinatario: user.identificador }
             })
             const lista = data.data || data || []
-            setNotifs(lista)
+            
+            setNotifs((prevNotifs) => {
+                if (isPolling && prevNotifs.length > 0) {
+                    const oldIds = new Set(prevNotifs.map(n => n._id || n.id))
+                    const newUnread = lista.filter(n => !n.leida && !oldIds.has(n._id || n.id))
+                    if (newUnread.length > 0) {
+                        setLatestNotif(newUnread[0])
+                        setTimeout(() => setLatestNotif(null), 6000)
+                    }
+                }
+                return lista
+            })
+
             const noLeidas = lista.filter((n) => !n.leida).length
             if (onCountChange) onCountChange(noLeidas)
         } catch (err) {
             console.error("Error cargando notificaciones:", err);
         } finally {
-            setLoading(false)
+            if (!isPolling) setLoading(false)
         }
     }
 
     useEffect(() => {
         cargar()
+        const intervalId = setInterval(() => cargar(true), 15000)
+        return () => clearInterval(intervalId)
     }, [user])
 
     const marcarLeida = async (id) => {
@@ -77,7 +92,29 @@ export default function Notificaciones({ onCountChange }) {
     if (loading && notifs.length === 0) return <div className="flex justify-center py-8"><Spinner /></div>
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="relative">
+            {/* Pop-up Toast de nueva notificación */}
+            <AnimatePresence>
+                {latestNotif && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: -50, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -20, scale: 0.9 }}
+                        className="fixed top-20 right-4 z-[999] bg-sky-900 text-white p-4 rounded-2xl shadow-2xl border-2 border-sky-400 flex items-center gap-4 max-w-sm cursor-default"
+                    >
+                        <Bell className="text-sky-300 animate-bounce shrink-0" size={24} />
+                        <div className="flex-1 mr-4">
+                            <p className="font-bold text-sm text-sky-100">¡Nueva Notificación!</p>
+                            <p className="text-xs mt-1 leading-tight text-white/90">{latestNotif.mensaje}</p>
+                        </div>
+                        <button onClick={() => setLatestNotif(null)} className="absolute top-2 right-2 text-sky-300 hover:text-white transition-colors p-1" aria-label="Cerrar notificación">
+                            <X size={16} />
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            <div className="flex flex-col gap-4">
             
             {/* Barra de Filtros y Acción Masiva */}
             <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2 !bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border !border-sky-300 rounded-2xl shadow-sm w-full">
@@ -177,5 +214,6 @@ export default function Notificaciones({ onCountChange }) {
                 </AnimatePresence>
             </div>
         </div>
+    </div>
     )
 }

@@ -262,7 +262,7 @@ export default function AgendaMedico() {
                                 const puedeConfirmar = t.estado === 'RESERVADO'
                                 const puedeCompletar = t.estado === 'CONFIRMADO'
                                 const puedeReprogramar = esFuturo && (t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO')
-                                const puedeCancelar = t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO'
+                                const puedeCancelar = esFuturo && (t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO')
 
                                 return (
                                     <motion.div
