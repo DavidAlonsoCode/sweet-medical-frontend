@@ -93,26 +93,27 @@ export default function LoginPage() {
                             </TextField>
 
                             {/* Nuevo TextField de v3 con botón de ver contraseña */}
-                            <TextField isInvalid={!!error} classNames={{ label: "text-white/90" }}>
+                            <TextField isInvalid={!!error} classNames={{ label: "text-white/90" }} className="w-full">
                                 <Label className="text-white/90">Contraseña</Label>
-                                <Input
-                                    name="password"
-                                    autoComplete="current-password"
-                                    value={form.password}
-                                    onChange={handleChange}
-                                    placeholder="Ingrese su contraseña"
-                                    type={showPassword ? 'text' : 'password'}
-                                    endContent={
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPassword((v) => !v)}
-                                            className="text-default-400 hover:text-default-600 focus:outline-none"
-                                            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                                        >
-                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
-                                    }
-                                />
+                                <div className="relative w-full flex items-center">
+                                    <Input
+                                        name="password"
+                                        autoComplete="current-password"
+                                        value={form.password}
+                                        onChange={handleChange}
+                                        placeholder="Ingrese su contraseña"
+                                        type={showPassword ? 'text' : 'password'}
+                                        className="w-full pr-10 bg-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((v) => !v)}
+                                        className="absolute right-3 z-10 text-default-400 hover:text-default-600 focus:outline-none flex items-center justify-center"
+                                        aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                    >
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </div>
                             </TextField>
 
                             {error && (
