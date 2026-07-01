@@ -41,6 +41,7 @@ export default function AgendaMedico() {
 
     useEffect(() => {
         // me fijo todos los dnis de pacientes que hay en la lista actual de turnos, elimino repetidos y busco sus nombres
+        const dnis = [...new Set(turnos.map(t => t.pacienteDni).filter(Boolean))]
         dnis.forEach(async (dni) => {
             if (pacientesNombres[dni]) return
             try {
@@ -64,7 +65,7 @@ export default function AgendaMedico() {
             if (filtroEstado) params.estado = filtroEstado
             const { data } = await api.get('/turnos', { params })
             
-            let allTurnos = data.data || data || []
+            let allTurnos = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []
             allTurnos.sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora))
             
             const limit = 8
@@ -72,7 +73,7 @@ export default function AgendaMedico() {
             const totalPages = Math.ceil(totalItems / limit) || 1
             const paginatedTurnos = allTurnos.slice((p - 1) * limit, p * limit)
             
-            setTurnos(paginatedTurnos)
+            setTurnos(paginatedTurnos || [])
             setMeta({
                 currentPage: p,
                 totalPages,
@@ -107,7 +108,7 @@ export default function AgendaMedico() {
                     estado: 'TODOS'
                 }
             })
-            setTurnos(data.data || data)
+            setTurnos(Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [])
             setMeta(null)
         } catch (err) {
             setError(err.response?.data?.error || 'Error al cargar el calendario de agenda.')
@@ -305,7 +306,7 @@ export default function AgendaMedico() {
                                             <div className="flex flex-col items-stretch sm:items-end justify-center gap-3 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-divider w-full sm:w-auto">
                                                 <div className="self-start sm:self-end">
                                                     <Chip size="sm" color={estadoColor[t.estado] || 'default'} variant="flat" className="capitalize font-semibold">
-                                                        {t.estado.toLowerCase()}
+                                                        {(t.estado || 'Desconocido').toLowerCase()}
                                                     </Chip>
                                                 </div>
 
