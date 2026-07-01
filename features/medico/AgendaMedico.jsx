@@ -20,27 +20,27 @@ const estadoColor = {
 }
 
 export default function AgendaMedico() {
-    const { user } = useAuth()
-    const [vista, setVista] = useState('lista') // 'lista' | 'calendario'
-    const [turnos, setTurnos] = useState([])
-    const [meta, setMeta] = useState(null)
+    const { user } = useAuth()  // extraigo los datos del medico logueado (su matricula)
+    const [vista, setVista] = useState('lista') // decido si el medico ve sus turnos en lista hacia abajo o en un calendario mensual
+    const [turnos, setTurnos] = useState([])  // aca guardo los turnos crudos que me da el backend
+    const [meta, setMeta] = useState(null)  // datos de cuantas paginas de turnos hay
     const [page, setPage] = useState(1)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(true)  // para mostrar la ruedita de carga mientras espero el fetch
     const [error, setError] = useState('')
     const [successMsg, setSuccessMsg] = useState('')
-    const [filtroEstado, setFiltroEstado] = useState('')
-    const [accionando, setAccionando] = useState(null)
+    const [filtroEstado, setFiltroEstado] = useState('')  // guardo el estado seleccionado (RESERVADO, CANCELADO, etc) para filtrar la lista
+    const [accionando, setAccionando] = useState(null)  // guardo el id del turno al que le estoy dando click para poner solo ESE boton a cargar
     
     const [currentMonth, setCurrentMonth] = useState(() => {
         const d = new Date()
         return new Date(d.getFullYear(), d.getMonth(), 1)
     })
     const [reprogramandoTurno, setReprogramandoTurno] = useState(null)
-    const [verHistorialPacienteDni, setVerHistorialPacienteDni] = useState(null)
-    const [pacientesNombres, setPacientesNombres] = useState({})
+    const [verHistorialPacienteDni, setVerHistorialPacienteDni] = useState(null)  // si hay un dni aca, levanto el modal del historial clinico
+    const [pacientesNombres, setPacientesNombres] = useState({})  // un cache en memoria para mapear el dni del paciente con su nombre real
 
     useEffect(() => {
-        const dnis = [...new Set(turnos.map(t => t.pacienteDni).filter(Boolean))]
+        // me fijo todos los dnis de pacientes que hay en la lista actual de turnos, elimino repetidos y busco sus nombres
         dnis.forEach(async (dni) => {
             if (pacientesNombres[dni]) return
             try {
@@ -129,10 +129,11 @@ export default function AgendaMedico() {
 
     const cambiarEstadoTurno = async (turno, nuevoEstado, mensajeExito) => {
         const id = turno._id || turno.id
-        setAccionando(id)
+        setAccionando(id)  // prendo el loader del boton especifico
         setSuccessMsg('')
         setError('')
         try {
+            // si el estado es cancelado lo elimino de la db, si no lo actualizo con un patch
             if (nuevoEstado === 'CANCELADO') {
                 await api.delete(`/turnos/${id}`)
             } else {
@@ -140,11 +141,11 @@ export default function AgendaMedico() {
             }
             
             setSuccessMsg(mensajeExito)
-            refreshData()
+            refreshData()  // vuelvo a fetchear todo para que se actualice la pantalla
         } catch (err) {
             setError(err.response?.data?.message || err.response?.data?.error || `Error al actualizar el turno a ${nuevoEstado}.`)
         } finally {
-            setAccionando(null)
+            setAccionando(null)  // apago el loader
         }
     }
 

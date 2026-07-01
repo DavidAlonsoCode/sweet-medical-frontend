@@ -16,7 +16,7 @@ export default function MedicoPerfilPage() {
     const { user, updateUser, loading: authLoading } = useAuth()
     const router = useRouter()
 
-    const [activeTab, setActiveTab] = useState('perfil')
+    const [activeTab, setActiveTab] = useState('perfil')  // me guardo que pestaña esta viendo el medico ahora mismo
 
     const [medico, setMedico] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -72,12 +72,13 @@ export default function MedicoPerfilPage() {
     const loadMedico = async () => {
         if (!user || user.rol !== 'MEDICO') return
         try {
+            // voy a buscar toda la info completa del medico para llenar el perfil
             const { data } = await api.get(`/medicos/${user.identificador}`)
             setMedico(data)
             setNombre(data.nombre || '')
             setUsuario(data.usuario || '')
 
-            // Set default service to consult if not set yet
+            // si tiene servicios asignados, dejo seleccionado el primero por defecto para la pestaña de agenda
             const primerServicio = data.especialidades?.[0] || data.practicas?.[0]
             if (primerServicio && !consultarServicioId) {
                 setConsultarServicioId(primerServicio.id)
@@ -104,6 +105,7 @@ export default function MedicoPerfilPage() {
     useEffect(() => {
         const init = async () => {
             setLoading(true)
+            // pido al mismo tiempo el perfil y los catalogos
             await Promise.all([loadMedico(), loadCatalogs()])
             setLoading(false)
         }

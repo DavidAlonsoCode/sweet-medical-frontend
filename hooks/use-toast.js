@@ -1,6 +1,8 @@
 'use client'
 
 // Inspired by react-hot-toast library
+// este hook maneja el estado global de las notificaciones tipo "toast" (cartelitos emergentes) de shadcn,
+// manteniendo una cola de mensajes en memoria y despachando eventos a los componentes que esten escuchando
 import * as React from 'react'
 
 const TOAST_LIMIT = 1

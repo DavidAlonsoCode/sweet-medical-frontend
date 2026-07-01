@@ -9,20 +9,22 @@ import Spinner from '@/components/Spinner'
 import { Card, Button } from "@heroui/react"
 
 export default function NotificacionesMedico({ onCountChange }) {
-    const { user } = useAuth()
-    const [notifs, setNotifs] = useState([])
+    const { user } = useAuth()  // obtengo al medico actual para saber cuales son sus notificaciones
+    const [notifs, setNotifs] = useState([])  // aca meto la lista cruda de notificaciones
     const [loading, setLoading] = useState(true)
-    const [filtro, setFiltro] = useState('todas') // 'todas' | 'no-leidas' | 'leidas'
+    const [filtro, setFiltro] = useState('todas') // estado para manejar las solapas: 'todas' | 'no-leidas' | 'leidas'
 
     const cargar = async () => {
         if (!user?.identificador) return
         setLoading(true)
         try {
+            // pido al backend todas las notificaciones de este usuario
             const { data } = await api.get('/notificaciones', {
                 params: { destinatario: user.identificador }
             })
             const lista = data.data || data || []
             setNotifs(lista)
+            // cuento cuantas quedan sin leer y le aviso al componente padre (el Navbar) para que ponga el numerito rojo
             const noLeidas = lista.filter((n) => !n.leida).length
             if (onCountChange) onCountChange(noLeidas)
         } catch (err) {
@@ -38,10 +40,13 @@ export default function NotificacionesMedico({ onCountChange }) {
 
     const marcarLeida = async (id) => {
         try {
+            // le aviso al backend que el usuario ya leyo esta notificacion especifica
             await api.patch(`/notificaciones/${id}`, { leida: true })
+            // actualizo el estado local para que se vea grisada al instante sin recargar la pagina
             setNotifs((prev) =>
                 prev.map((n) => (n._id === id || n.id === id ? { ...n, leida: true } : n))
             )
+            // vuelvo a calcular el contador de no leidas y se lo paso al padre
             const updatedNotifs = notifs.map((n) => (n._id === id || n.id === id ? { ...n, leida: true } : n))
             const noLeidas = updatedNotifs.filter((n) => !n.leida).length
             if (onCountChange) onCountChange(noLeidas)
@@ -51,14 +56,16 @@ export default function NotificacionesMedico({ onCountChange }) {
     }
 
     const marcarTodasLeidas = async () => {
+        // me fijo cuales quedan sin leer
         const noLeidas = notifs.filter(n => !n.leida)
         if (noLeidas.length === 0) return
         setLoading(true)
         try {
+            // lanzo varios parches en paralelo (uno por cada notificacion no leida)
             await Promise.all(
                 noLeidas.map(n => api.patch(`/notificaciones/${n._id || n.id}`, { leida: true }))
             )
-            await cargar()
+            await cargar()  // refresco todo
         } catch (err) {
             console.error("Error al marcar todas las notificaciones como leídas:", err)
         } finally {

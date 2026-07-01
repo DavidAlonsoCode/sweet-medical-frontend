@@ -4,8 +4,8 @@ import api from '@/lib/api'
 import { useAuth } from '@/lib/AuthContext'
 
 export default function ModalConfirmarTurno({ turno, onClose, onSuccess }) {
-    const { user } = useAuth()
-    const [loading, setLoading] = useState(false)
+    const { user } = useAuth()  // necesito el dni del usuario para la peticion de reserva
+    const [loading, setLoading] = useState(false)  // para poner en gris el boton mientras espero a la bd
     const [error, setError] = useState('')
 
     if (!turno) return null
@@ -15,24 +15,24 @@ export default function ModalConfirmarTurno({ turno, onClose, onSuccess }) {
 const fechaBackend =
     `${dia.padStart(2, '0')}-${mes.padStart(2, '0')}-${anio}`;
 
-// Convertir 12 horas -> 24 horas
-const convertirHora24 = (horaTexto) => {
-    let hora = horaTexto.trim();
+    // convierto la hora de 12hs a 24hs porque el backend me lo pide asi
+    const convertirHora24 = (horaTexto) => {
+        let hora = horaTexto.trim();
 
-    const esPM = hora.includes('p. m.');
-    const esAM = hora.includes('a. m.');
+        const esPM = hora.includes('p. m.');
+        const esAM = hora.includes('a. m.');
 
-    hora = hora
-        .replace(' a. m.', '')
-        .replace(' p. m.', '');
+        hora = hora
+            .replace(' a. m.', '')
+            .replace(' p. m.', '');
 
-    let [h, m] = hora.split(':').map(Number);
+        let [h, m] = hora.split(':').map(Number);
 
-    if (esPM && h !== 12) h += 12;
-    if (esAM && h === 12) h = 0;
+        if (esPM && h !== 12) h += 12;
+        if (esAM && h === 12) h = 0;
 
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-};
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    };
 
     const horaBackend = convertirHora24(turno.hora);
 
@@ -51,7 +51,7 @@ const convertirHora24 = (horaTexto) => {
             hora: horaBackend
         };
 
-        // Decidimos si mandamos especialidad o practica
+        // me fijo si es una practica o una especialidad para mandar el id correcto
         if (turno.practicaId) {
             payload.practica = turno.practicaId;
         } else if (turno.especialidadId) {
@@ -59,16 +59,8 @@ const convertirHora24 = (horaTexto) => {
         }
 
         try {
-            await api.post('/turnos', {
-                pacienteDni: user.identificador,
-                medicoMatricula: turno.matricula,
-                sede: turno.sedeId,
-                especialidad: turno.especialidadId,
-                fecha: fechaBackend,
-                hora: horaBackend
-            })
-
-            onSuccess()
+            await api.post('/turnos', payload)  // aca efectivizo la reserva
+            onSuccess()  // le aviso al componente padre que salio bien para que cierre el modal y recargue la lista
         } catch (err) {
             const msg =
                 err.response?.data?.error ||
@@ -77,7 +69,7 @@ const convertirHora24 = (horaTexto) => {
 
             setError(msg)
         } finally {
-            setLoading(false)
+            setLoading(false)  // apago el loader
         }
     }
 

@@ -15,12 +15,14 @@ export default function MedicoPage() {
     const { user, loading } = useAuth()
     const router = useRouter()
     const [notifCount, setNotifCount] = useState(0)
-    const [activeTab, setActiveTab] = useState('agenda')
+    const [activeTab, setActiveTab] = useState('agenda') // arranca siempre mostrando la agenda
 
     useEffect(() => {
+        // seguridad basica: si no hay nadie logueado, lo mando al login. y si es paciente pero quiso entrar aca, lo mando a la vista de paciente
         if (!loading && !user) router.replace('/login')
         if (!loading && user && user.rol !== 'MEDICO') router.replace('/paciente')
 
+        // apenas entra, pido al backend cuantas notificaciones tiene sin leer para pintar el numerito rojo
         if (user && user.rol === 'MEDICO') {
             api.get('/notificaciones', { params: { destinatario: user.identificador } })
                 .then(({ data }) => {

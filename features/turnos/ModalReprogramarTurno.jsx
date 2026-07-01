@@ -7,11 +7,11 @@ import Spinner from '@/components/Spinner'
 import { Button } from '@heroui/react'
 
 export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }) {
-    const [slots, setSlots] = useState([])
+    const [slots, setSlots] = useState([])  // aca guardo los horarios disponibles que encuentro para ese medico
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const [selectedSlot, setSelectedSlot] = useState(null)
-    const [rescheduling, setRescheduling] = useState(false)
+    const [selectedSlot, setSelectedSlot] = useState(null)  // el nuevo horario que elige el usuario
+    const [rescheduling, setRescheduling] = useState(false)  // para mostrar el spinner en el boton de confirmar
 
     useEffect(() => {
         const cargarDisponibilidades = async () => {
@@ -19,7 +19,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
             setLoading(true)
             setError('')
             try {
-                // Parámetros de búsqueda para el motor de turnos disponibles
+                // armo la query para buscar turnos libres con los mismos datos del turno actual (mismo medico, sede, etc)
                 const params = {
                     pacienteDni: turno.pacienteDni,
                     medicoMatricula: turno.medicoMatricula,
@@ -32,7 +32,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
 
                 const { data } = await api.get('/turnos/disponibles', { params })
                 
-                // Filtrar el mismo slot de fecha/hora actual si se encuentra listado
+                // filtro la lista: si el backend me devolvio el turno actual (porque todavia esta "libre" para el motor de busqueda), lo saco de las opciones para no reprogramar al mismo horario exacto
                 const turnosFiltrados = (data.data || data || []).filter(s => {
                     const originalFechaHora = new Date(turno.fechaHora)
                     const slotDia = parseInt(s.fecha.split('/')[0])
@@ -62,7 +62,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
 
     if (!turno) return null
 
-    // Agrupar slots por fecha
+    // recorro todos los slots y los agrupo por fecha en un diccionario para poder renderizarlos mas prolijo despues
     const slotsAgrupados = {}
     slots.forEach(slot => {
         if (!slotsAgrupados[slot.fecha]) {
@@ -113,7 +113,7 @@ export default function ModalReprogramarTurno({ turno, rol, onClose, onSuccess }
         }
 
         try {
-            await api.patch(`/turnos/${turnoId}`, payload)
+            await api.patch(`/turnos/${turnoId}`, payload)  // le pego al patch del turno viejo para actualizarle la fecha y hora
             onSuccess()
             onClose()
         } catch (err) {

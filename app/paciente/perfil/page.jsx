@@ -47,6 +47,7 @@ export default function PacientePerfilPage() {
 
         const loadData = async () => {
             try {
+                // pido a la vez los datos del paciente y el catalogo de obras sociales
                 const [profileRes, mastersRes] = await Promise.all([
                     api.get(`/pacientes/${user.identificador}`),
                     api.get('/maestros/obras-sociales')
@@ -75,16 +76,16 @@ export default function PacientePerfilPage() {
     const selectedObraSocial = obrasSociales.find(os => os._id === obraSocialId)
     const availablePlans = selectedObraSocial?.planes || []
 
-    // Reset plan if it doesn't belong to the newly selected Obra Social
+    // reseteo el plan cuando cambian la obra social porque los planes son distintos para cada una
     const handleObraSocialChange = (newId) => {
         setObraSocialId(newId)
-        // If switching to Particular (Ninguna) or a different OS, clear plan or select the first available plan
+        // si eligieron Particular (Ninguna) o cambiaron a otra OS, limpio el plan o pongo el primero que encuentre
         if (!newId) {
             setPlan('')
         } else {
             const nextOS = obrasSociales.find(os => os._id === newId)
             if (nextOS && nextOS.planes && nextOS.planes.length > 0) {
-                // If the old plan is still valid in the new OS, keep it, otherwise set the first one
+                // si el plan viejo de casualidad tambien existe en la nueva OS, lo dejo, sino pongo el primero de la lista
                 if (!nextOS.planes.includes(plan)) {
                     setPlan(nextOS.planes[0])
                 }

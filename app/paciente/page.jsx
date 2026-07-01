@@ -16,12 +16,14 @@ export default function PacientePage() {
     const { user, loading } = useAuth()
     const router = useRouter()
     const [notifCount, setNotifCount] = useState(0)
-    const [activeTab, setActiveTab] = useState('buscar')
+    const [activeTab, setActiveTab] = useState('buscar') // arranca siempre mostrando el buscador de turnos
 
     useEffect(() => {
+        // seguridad: si no hay usuario, lo mando a loguearse. si es medico, lo pateo a su panel
         if (!loading && !user) router.replace('/login')
         if (!loading && user && user.rol !== 'PACIENTE') router.replace('/medico')
 
+        // apenas entra, me fijo cuantas notificaciones tiene para ponerle el numero en la pestaña
         if (user && user.rol === 'PACIENTE') {
             api.get('/notificaciones', { params: { destinatario: user.identificador } })
                 .then(({ data }) => {

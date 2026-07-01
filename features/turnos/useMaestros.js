@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '@/lib/api'
 
-// Carga los datos de los desplegables (especialidades, practicas, sedes, medicos)
+// custom hook: carga los datos de los desplegables (especialidades, practicas, sedes, medicos) de una sola vez
 export function useMaestros() {
   const [data, setData] = useState({
     especialidades: [],
@@ -12,6 +12,7 @@ export function useMaestros() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // lanzo las 4 peticiones en paralelo para no hacer esperar tanto al usuario
     Promise.all([
       api.get('/maestros/especialidades'),
       api.get('/maestros/practicas'),

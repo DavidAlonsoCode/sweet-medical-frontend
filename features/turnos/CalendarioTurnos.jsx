@@ -29,9 +29,9 @@ const estadoBgColor = {
 }
 
 export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMonthChange, onRefresh }) {
-    const [selectedDay, setSelectedDay] = useState(null)
+    const [selectedDay, setSelectedDay] = useState(null)  // guardo el dia al que el usuario le hizo click para ver el detalle a la derecha
     const [reprogramandoTurno, setReprogramandoTurno] = useState(null)
-    const [accionando, setAccionando] = useState(null)
+    const [accionando, setAccionando] = useState(null)  // para mostrar el spinner individual en los botones de accion
     const [localError, setLocalError] = useState('')
     const [localSuccess, setLocalSuccess] = useState('')
     const [verHistorialPacienteDni, setVerHistorialPacienteDni] = useState(null)
@@ -70,9 +70,8 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
         })
     }, [turnos])
 
-    // Cargar el día seleccionado por defecto al cambiar de mes
+    // si cambia el mes desde las flechitas, limpio el dia que estaba seleccionado para que no quede raro
     useEffect(() => {
-        // Al cambiar de mes, limpiar el día seleccionado
         setSelectedDay(null)
     }, [currentMonth])
 
@@ -84,10 +83,11 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
         onMonthChange(new Date(year, month + 1, 1))
     }
 
-    // Calcular días
+    // armo la logica clasica del calendario para saber donde cae el primer dia del mes
     const primerDia = new Date(year, month, 1)
-    let indexInicio = primerDia.getDay() // 0 = Dom, 1 = Lun, etc.
-    // Ajustar para empezar en Lunes (0 = Lun, 6 = Dom)
+    let indexInicio = primerDia.getDay() // 0 = Domingo, 1 = Lunes, etc
+    
+    // como en argentina la semana arranca el lunes, ajusto los indices (0 = Lun, 6 = Dom)
     indexInicio = indexInicio === 0 ? 6 : indexInicio - 1
 
     const totalDiasMes = new Date(year, month + 1, 0).getDate()
@@ -127,7 +127,7 @@ export default function CalendarioTurnos({ turnos = [], rol, currentMonth, onMon
         }
     }
 
-    // Obtener turnos de un día
+    // funcion helper para filtrar los turnos que caen exactamente en un dia en particular del calendario
     const obtenerTurnosDelDia = (fecha) => {
         return turnos.filter(t => {
             if (!t.fechaHora) return false

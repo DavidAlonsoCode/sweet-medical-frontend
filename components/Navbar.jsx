@@ -10,8 +10,8 @@ export default function Navbar({ notifCount = 0 }) {
     const router = useRouter()
 
     const handleLogout = () => {
-        logout()
-        router.push('/login')
+        logout()  // borro todo rastro del usuario de la memoria y el localStorage
+        router.push('/login')  // y lo devuelvo a la pantalla de inicio
     }
 
     return (

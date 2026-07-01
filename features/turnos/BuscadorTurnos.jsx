@@ -22,19 +22,20 @@ const FILTROS_INICIALES = {
 }
 
 export default function BuscadorTurnos() {
-    const { user } = useAuth()
-    const [filtros, setFiltros] = useState(FILTROS_INICIALES)
+    const { user } = useAuth()  // necesito el DNI del usuario para armar las reservas despues
+    const [filtros, setFiltros] = useState(FILTROS_INICIALES)  // aca guardo todo lo que el usuario va seleccionando en los inputs de filtro
     const [sortBy, setSortBy] = useState('fecha')
     const [order, setOrder] = useState('asc')
     const [page, setPage] = useState(1)
     const [resultado, setResultado] = useState(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const [carrito, setCarrito] = useState([])
-    const [verCarrito, setVerCarrito] = useState(false)
-    const [successMsg, setSuccessMsg] = useState('')
+    const [carrito, setCarrito] = useState([])  // estado super importante: aca mantengo los turnos pre-seleccionados antes de confirmar
+    const [verCarrito, setVerCarrito] = useState(false)  // controla si el modal de confirmacion esta abierto o cerrado
+    const [successMsg, setSuccessMsg] = useState('')  // guardo mensaje de exito para mostrar barrita verde
 
     const buscar = async (newPage = 1) => {
+        // me aseguro de que el usuario exista antes de buscar nada para evitar errores locos
         if (!user?.identificador) return
         setLoading(true)
         setError('')
@@ -65,6 +66,7 @@ export default function BuscadorTurnos() {
     }
 
     const handleLimpiar = () => {
+        // reseteo todo a cero como si recien entrara a la pantalla
         setFiltros(FILTROS_INICIALES)
         setResultado(null)
         setError('')
@@ -72,9 +74,11 @@ export default function BuscadorTurnos() {
     }
 
     const handleOrdenar = (campo) => {
+        // logica clasica de tabla: si toco el mismo campo invierto el orden, si toco uno nuevo empiezo en asc
         const newOrder = sortBy === campo && order === 'asc' ? 'desc' : 'asc'
         setSortBy(campo)
         setOrder(newOrder)
+        // si ya habia resultados mostrandose, refetcheo automaticamente la pagina 1 con el nuevo orden
         if (resultado) buscar(1)
     }
 
@@ -86,12 +90,15 @@ export default function BuscadorTurnos() {
     }
 
     const toggleCarrito = (turno) => {
+        // funcion para agregar o sacar un turno del carrito
         setCarrito(prev => {
-            const index = prev.findIndex(t => t.id === turno.id) // backend podria devolver .id o ._id pero TurnoCard asume objecto turno. let's use combination of date+time+matricula as unique key if id isn't there
+            // como el backend a veces no me manda un id unico de slot, armo una clave compuesta (medico + dia + hora) para saber si ya esta
             const isEnCarrito = prev.some(t => t.matricula === turno.matricula && t.fecha === turno.fecha && t.hora === turno.hora)
             if (isEnCarrito) {
+                // si ya estaba en el carrito, lo filtro (lo elimino)
                 return prev.filter(t => !(t.matricula === turno.matricula && t.fecha === turno.fecha && t.hora === turno.hora))
             } else {
+                // si no estaba, lo meto al array conservando lo que ya habia
                 return [...prev, turno]
             }
         })

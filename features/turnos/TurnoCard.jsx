@@ -11,7 +11,7 @@ const coberturaBadge = {
 export default function TurnoCard({ turno, enCarrito, onToggleCarrito }) {
     const badgeColor = coberturaBadge[turno.nivelCobertura] || 'default'
 
-    // Evitamos errores si el backend no manda el nivel de cobertura
+    // le doy formato al texto de la cobertura para que quede mas presentable (ej: "SIN_COBERTURA" -> "sin cobertura")
     const coberturaTexto = turno.nivelCobertura
         ? turno.nivelCobertura.toLowerCase().replace('_', ' ')
         : '-'

@@ -9,17 +9,18 @@ import api from '@/lib/api'
 import { Card, TextField, Label, Input, Button } from '@heroui/react'
 
 export default function LoginPage() {
-    const { login } = useAuth()
-    const router = useRouter()
+    const { login } = useAuth()  // extraigo la funcion de login del contexto global
+    const router = useRouter()  // uso el enrutador de next para redirigir al usuario despues de loguearse
 
-    const [form, setForm] = useState({ usuario: '', password: '' })
-    const [showPassword, setShowPassword] = useState(false)
-    const [error, setError] = useState('')
-    const [loading, setLoading] = useState(false)
+    const [form, setForm] = useState({ usuario: '', password: '' })  // guardo lo que el usuario va escribiendo en los inputs
+    const [showPassword, setShowPassword] = useState(false)  // controlo si el input de clave muestra asteriscos o texto plano
+    const [error, setError] = useState('')  // aca guardo los mensajes de error para mostrarlos en rojo
+    const [loading, setLoading] = useState(false)  // booleano para deshabilitar el boton mientras el backend responde
 
     const handleChange = (e) => {
+        // actualizo el estado del formulario dinamica y genericamente con el nombre del input
         setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-        if (error) setError('')
+        if (error) setError('')  // si habia un error, lo limpio en cuanto el usuario vuelve a escribir
     }
 
     const validate = () => {
@@ -30,7 +31,7 @@ export default function LoginPage() {
     }
 
     const handleSubmit = async (e) => {
-        e.preventDefault()
+        e.preventDefault()  // evito que el formulario recargue la pagina por defecto
         const validationError = validate()
         if (validationError) { setError(validationError); return }
 
@@ -38,23 +39,26 @@ export default function LoginPage() {
         setError('')
 
         try {
+            // hago la peticion al backend con las credenciales
             const { data } = await api.post('/auth/login', {
                 usuario: form.usuario.trim(),
                 password: form.password,
             })
 
-            login(data.user, data.token)
+            login(data.user, data.token)  // guardo la sesion en el contexto global
 
+            // redirijo a la pantalla correspondiente segun el rol que me devolvio el backend
             if (data.user.rol === 'MEDICO') {
                 router.push('/medico')
             } else {
                 router.push('/paciente')
             }
         } catch (err) {
-            const msg = err.response?.data?.error || err.response?.data?.message || 'Credenciales inválidas.'
+            // si el backend tira error, extraigo el mensaje o pongo uno generico
+            const msg = err.response?.data?.error || err.response?.data?.message || 'Credenciales invalidas.'
             setError(msg)
         } finally {
-            setLoading(false)
+            setLoading(false)  // devuelvo el boton a su estado normal siempre, falle o no
         }
     }
 

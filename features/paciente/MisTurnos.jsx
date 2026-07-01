@@ -19,22 +19,23 @@ const estadoColor = {
 }
 
 export default function MisTurnos() {
-    const { user } = useAuth()
-    const [vista, setVista] = useState('lista') // 'lista' | 'calendario'
-    const [turnos, setTurnos] = useState([])
-    const [meta, setMeta] = useState(null)
+    const { user } = useAuth()  // saco el usuario logueado para filtrar solo sus turnos
+    const [vista, setVista] = useState('lista') // controlo si muestro la vista de 'lista' clasica o el 'calendario' visual
+    const [turnos, setTurnos] = useState([])  // aca guardo los turnos que me devuelve la api
+    const [meta, setMeta] = useState(null)  // datos de paginacion (pagina actual, total, etc)
     const [page, setPage] = useState(1)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(true)  // estado para mostrar el spinner mientras carga
     const [error, setError] = useState('')
-    const [cancelando, setCancelando] = useState(null)
+    const [cancelando, setCancelando] = useState(null)  // guardo el id del turno que se esta cancelando para ponerle el loader solo a ese boton
     const [successMsg, setSuccessMsg] = useState('')
     
     const [currentMonth, setCurrentMonth] = useState(() => {
+        // inicializo el calendario en el mes actual apenas carga el componente
         const d = new Date()
         return new Date(d.getFullYear(), d.getMonth(), 1)
     })
-    const [reprogramandoTurno, setReprogramandoTurno] = useState(null)
-    const [medicosMap, setMedicosMap] = useState({})
+    const [reprogramandoTurno, setReprogramandoTurno] = useState(null)  // si hay un turno aca, se abre el modal de reprogramar
+    const [medicosMap, setMedicosMap] = useState({})  // diccionario para transformar la matricula del medico en su nombre real
 
     useEffect(() => {
         api.get('/medicos')
@@ -55,11 +56,13 @@ export default function MisTurnos() {
         setLoading(true)
         setError('')
         try {
+            // pido todos los turnos del paciente de una para poder ordenarlos aca en el front
             const { data } = await api.get(`/turnos`, {
                 params: { pacienteDni: user.identificador, limit: 1000 },
             })
             
             let allTurnos = data.data || data || []
+            // los ordeno del mas reciente al mas antiguo usando la fecha y hora reales
             allTurnos.sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora))
             
             const limit = 6
@@ -123,12 +126,13 @@ export default function MisTurnos() {
     }, [vista, currentMonth, cargarTurnosLista, cargarTurnosCalendario])
 
     const handleCancelar = async (turnoId) => {
-        setCancelando(turnoId)
+        setCancelando(turnoId)  // pongo el boton especifico en estado de carga
         setSuccessMsg('')
         setError('')
         try {
-            await api.delete(`/turnos/${turnoId}`)
+            await api.delete(`/turnos/${turnoId}`)  // le pego al endpoint para cancelar
             setSuccessMsg('Turno cancelado correctamente.')
+            // dependiendo de en que vista estaba el usuario, recargo los datos usando la funcion correspondiente
             if (vista === 'lista') {
                 cargarTurnosLista(page)
             } else {
@@ -137,7 +141,7 @@ export default function MisTurnos() {
         } catch (err) {
             setError(err.response?.data?.error || 'No se pudo cancelar el turno.')
         } finally {
-            setCancelando(null)
+            setCancelando(null)  // saco el loader del boton
         }
     }
 

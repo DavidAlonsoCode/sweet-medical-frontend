@@ -5,15 +5,15 @@ import { useAuth } from '@/lib/AuthContext'
 import { Button } from '@heroui/react'
 
 export default function ModalCarritoTurnos({ turnos, onClose, onSuccess, onRemove }) {
-    const { user } = useAuth()
+    const { user } = useAuth()  // uso el hook de autenticacion para sacar el dni del paciente logueado
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const [successCount, setSuccessCount] = useState(0)
-    const [processing, setProcessing] = useState(false)
+    const [successCount, setSuccessCount] = useState(0)  // cuento cuantos turnos se reservaron bien para mostrar el mensaje
+    const [processing, setProcessing] = useState(false)  // estado especifico para deshabilitar botones de borrado mientras se esta procesando el pago/reserva
 
     if (!turnos || turnos.length === 0) return null
 
-    // Convertir 12 horas -> 24 horas
+    // funcion helper: el backend pide la hora en formato 24hs (HH:mm) pero yo la tengo en formato 12hs (hh:mm a.m.)
     const convertirHora24 = (horaTexto) => {
         let hora = horaTexto.trim();
         const esPM = hora.includes('p. m.');
@@ -33,6 +33,7 @@ export default function ModalCarritoTurnos({ turnos, onClose, onSuccess, onRemov
         let confirmados = 0;
         let errores = [];
 
+        // recorro el array de turnos del carrito y le pego al backend uno por uno (no hay endpoint bulk)
         for (const turno of turnos) {
             const [dia, mes, anio] = turno.fecha.split('/');
             const fechaBackend = `${dia.padStart(2, '0')}-${mes.padStart(2, '0')}-${anio}`;
@@ -47,8 +48,9 @@ export default function ModalCarritoTurnos({ turnos, onClose, onSuccess, onRemov
                     fecha: fechaBackend,
                     hora: horaBackend
                 });
-                confirmados++;
+                confirmados++;  // si pasa sin tirar excepcion, lo cuento como un exito
             } catch (err) {
+                // si tira excepcion, meto el error a un array para mostrarle un resumen al final
                 errores.push(`Error en turno con Dr/a. ${turno.medico}: ${err.response?.data?.error || 'No se pudo reservar'}`);
             }
         }

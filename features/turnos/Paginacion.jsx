@@ -8,7 +8,7 @@ export default function Paginacion({ meta, onChangePage }) {
 
     const { currentPage, totalPages, totalItems, itemsPerPage } = meta
 
-    // Cálculo matemático para mostrar exactamente qué turnos se están viendo
+    // matematicas simples: calculo desde que registro hasta que registro estoy mostrando en base a la pagina en la que estoy
     const desde = (currentPage - 1) * itemsPerPage + 1
     const hasta = Math.min(currentPage * itemsPerPage, totalItems)
 

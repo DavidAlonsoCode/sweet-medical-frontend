@@ -14,16 +14,17 @@ const estadoColor = {
 }
 
 export default function ModalHistorialPaciente({ pacienteDni, onClose }) {
-    const [historial, setHistorial] = useState([])
+    const [historial, setHistorial] = useState([])  // aca voy a guardar todos los turnos historicos del paciente
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const [pacienteNombre, setPacienteNombre] = useState('')
-    const [medicosMap, setMedicosMap] = useState({})
+    const [pacienteNombre, setPacienteNombre] = useState('')  // para mostrar el nombre lindo en el titulo
+    const [medicosMap, setMedicosMap] = useState({})  // diccionario para transformar la matricula de un medico en su nombre real
 
     const cargarHistorial = async () => {
         setLoading(true)
         setError('')
         try {
+            // lanzo 3 peticiones en paralelo para que cargue mas rapido: turnos, datos del paciente y medicos
             const [histRes, patientRes, medicosRes] = await Promise.all([
                 api.get('/turnos', {
                     params: {
@@ -49,7 +50,7 @@ export default function ModalHistorialPaciente({ pacienteDni, onClose }) {
                 setMedicosMap(map)
             }
 
-            // Ordenar por fecha y hora descendente (más recientes primero)
+            // ordeno los turnos para que los mas recientes queden arriba en la lista
             const list = histRes.data.data || histRes.data || []
             list.sort((a, b) => new Date(b.fechaHora) - new Date(a.fechaHora))
             setHistorial(list)

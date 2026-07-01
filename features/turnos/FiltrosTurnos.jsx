@@ -5,9 +5,9 @@ import { useMaestros } from './useMaestros'
 import { Select, Label, ListBox, TextField, Input, Button } from "@heroui/react"
 
 export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, loading }) {
-    const { especialidades, practicas, sedes, medicos, loading: loadingMaestros } = useMaestros()
+    const { especialidades, practicas, sedes, medicos, loading: loadingMaestros } = useMaestros()  // traigo todas las opciones posibles de la base de datos usando mi hook global
 
-    const selectedMedico = medicos.find((m) => m.matricula === filtros.medicoMatricula)
+    const selectedMedico = medicos.find((m) => m.matricula === filtros.medicoMatricula)  // busco si hay algun medico seleccionado para filtrar las otras listas en base a el
 
     const isIncluded = (medicoArray, nombreBuscado) => {
         if (!medicoArray) return false;
@@ -45,7 +45,7 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
     const handleChange = (name, value) => {
         let newFiltros = { ...filtros, [name]: value }
 
-        // AUTO-LIMPIEZA en cascada
+        // magia de auto-limpieza: si eligen un medico, limpio las practicas/especialidades que el no hace
         if (name === 'medicoMatricula' && value) {
             const medico = medicos.find((m) => m.matricula === value)
             if (medico) {
@@ -65,11 +65,11 @@ export default function FiltrosTurnos({ filtros, onChange, onBuscar, onLimpiar, 
     }
 
     const handleSubmit = (e) => {
-        e.preventDefault()
+        e.preventDefault()  // evito el refresh de la pagina al darle Enter al buscador
         onBuscar()
     }
 
-    // Componente auxiliar para replicar el "isClearable" nativo visualmente
+    // armo una crucecita customizada para poder limpiar los combos (simulando el isClearable)
     const ClearButton = ({ onClear }) => (
         <div
             role="button"
