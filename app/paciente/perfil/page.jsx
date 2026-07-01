@@ -8,6 +8,7 @@ import api from '@/lib/api'
 import Spinner from '@/components/Spinner'
 import Navbar from '@/components/Navbar'
 import { Card, Button, Avatar, Select, Label, ListBox, TextField, Input } from '@heroui/react'
+import { motion } from 'framer-motion'
 
 export default function PacientePerfilPage() {
     const { user, updateUser, loading: authLoading } = useAuth()
@@ -46,6 +47,7 @@ export default function PacientePerfilPage() {
 
         const loadData = async () => {
             try {
+                // pido a la vez los datos del paciente y el catalogo de obras sociales
                 const [profileRes, mastersRes] = await Promise.all([
                     api.get(`/pacientes/${user.identificador}`),
                     api.get('/maestros/obras-sociales')
@@ -74,16 +76,16 @@ export default function PacientePerfilPage() {
     const selectedObraSocial = obrasSociales.find(os => os._id === obraSocialId)
     const availablePlans = selectedObraSocial?.planes || []
 
-    // Reset plan if it doesn't belong to the newly selected Obra Social
+    // reseteo el plan cuando cambian la obra social porque los planes son distintos para cada una
     const handleObraSocialChange = (newId) => {
         setObraSocialId(newId)
-        // If switching to Particular (Ninguna) or a different OS, clear plan or select the first available plan
+        // si eligieron Particular (Ninguna) o cambiaron a otra OS, limpio el plan o pongo el primero que encuentre
         if (!newId) {
             setPlan('')
         } else {
             const nextOS = obrasSociales.find(os => os._id === newId)
             if (nextOS && nextOS.planes && nextOS.planes.length > 0) {
-                // If the old plan is still valid in the new OS, keep it, otherwise set the first one
+                // si el plan viejo de casualidad tambien existe en la nueva OS, lo dejo, sino pongo el primero de la lista
                 if (!nextOS.planes.includes(plan)) {
                     setPlan(nextOS.planes[0])
                 }
@@ -160,7 +162,12 @@ export default function PacientePerfilPage() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-background">
+        <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4 }}
+            className="min-h-screen flex flex-col"
+        >
             <Navbar />
 
             <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
@@ -171,7 +178,7 @@ export default function PacientePerfilPage() {
                         variant="light"
                         onPress={() => router.push('/paciente')}
                         startContent={<ArrowLeft size={16} />}
-                        className="text-default-500 hover:text-foreground"
+                        className="text-slate-700 font-medium hover:text-slate-900 bg-white/70 hover:bg-white border border-white/50 shadow-sm rounded-full backdrop-blur-sm"
                     >
                         Volver al Panel
                     </Button>
@@ -202,8 +209,21 @@ export default function PacientePerfilPage() {
                     </div>
                 </Card>
 
+                {/* Navegación por pestañas (Estética para consistencia) */}
+                <div className="flex gap-2 w-full !bg-sky-200/90 backdrop-blur-md py-2 px-2 rounded-2xl border !border-sky-300 shadow-sm mt-4">
+                    <Button
+                        size="md"
+                        variant="solid"
+                        color="primary"
+                        startContent={<User size={16} />}
+                        className="w-full font-bold bg-white text-sky-900 shadow-sm border border-sky-300"
+                    >
+                        Datos Personales
+                    </Button>
+                </div>
+
                 {/* Formulario de Modificación */}
-                <Card className="w-full bg-content1 border border-divider shadow-sm">
+                <Card className="w-full mt-4 border !border-sky-300 !bg-sky-200/90 backdrop-blur-md shadow-sm">
                     <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
                         <h2 className="text-base font-semibold text-foreground border-b border-divider pb-2">Editar Información Personal</h2>
 
@@ -330,6 +350,6 @@ export default function PacientePerfilPage() {
                     </form>
                 </Card>
             </main>
-        </div>
+        </motion.div>
     )
 }

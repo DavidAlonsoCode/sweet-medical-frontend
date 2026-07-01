@@ -10,13 +10,14 @@ export default function RootPage() {
   const router = useRouter()
 
   useEffect(() => {
+    // me aseguro de que haya terminado de cargar antes de patear al usuario
     if (loading) return
     if (!user) {
-      router.replace('/login')
+      router.replace('/login')  // no estas logueado, vas al login
     } else if (user.rol === 'MEDICO') {
-      router.replace('/medico')
+      router.replace('/medico')  // sos doc, vas a tu panel
     } else {
-      router.replace('/paciente')
+      router.replace('/paciente')  // sos paciente, vas al tuyo
     }
   }, [user, loading, router])
 
