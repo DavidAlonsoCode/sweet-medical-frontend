@@ -13,8 +13,8 @@ export default function Paginacion({ meta, onChangePage }) {
     const hasta = Math.min(currentPage * itemsPerPage, totalItems)
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
-            <p className="text-xs text-default-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 bg-sky-200/90 backdrop-blur-md py-1.5 px-3 border border-sky-300 rounded-2xl shadow-sm">
+            <p className="text-sm font-bold text-sky-900">
                 Mostrando {desde}–{hasta} de {totalItems} turnos
             </p>
 

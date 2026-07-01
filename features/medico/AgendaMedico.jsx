@@ -235,7 +235,7 @@ export default function AgendaMedico() {
                     ) : (
                         <motion.div layout className="flex flex-col gap-3">
                             <AnimatePresence>
-                            {turnos.map((t) => {
+                            {[...turnos].sort((a,b) => new Date(b.fechaHora) - new Date(a.fechaHora)).map((t) => {
                                 const id = t._id || t.id
                                 const fechaHora = t.fechaHora ? new Date(t.fechaHora) : null
                                 const esFuturo = fechaHora && fechaHora > new Date()
