@@ -41,6 +41,7 @@ export default function AgendaMedico() {
 
     useEffect(() => {
         // me fijo todos los dnis de pacientes que hay en la lista actual de turnos, elimino repetidos y busco sus nombres
+        const dnis = [...new Set(turnos.map(t => t.pacienteDni).filter(Boolean))]
         dnis.forEach(async (dni) => {
             if (pacientesNombres[dni]) return
             try {

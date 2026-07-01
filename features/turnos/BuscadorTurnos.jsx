@@ -39,7 +39,6 @@ export default function BuscadorTurnos() {
         if (!user?.identificador) return
         setLoading(true)
         setError('')
-        setSuccessMsg('')
         try {
             const params = {
                 pacienteDni: user.identificador,
@@ -109,7 +108,10 @@ export default function BuscadorTurnos() {
             <FiltrosTurnos
                 filtros={filtros}
                 onChange={setFiltros}
-                onBuscar={() => buscar(1)}
+                onBuscar={() => {
+                    setSuccessMsg('')
+                    buscar(1)
+                }}
                 onLimpiar={handleLimpiar}
                 loading={loading}
             />
